@@ -1,0 +1,4 @@
+# Deze map is niet voor de browser: alleen PHP gebruikt deze bestanden.
+<IfModule mod_authz_core.c>
+    Require all denied
+</IfModule>

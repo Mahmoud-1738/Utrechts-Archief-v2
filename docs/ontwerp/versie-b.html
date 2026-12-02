@@ -1,0 +1,1209 @@
+<title>Oudegracht Versie B</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,400;0,600;0,700;0,800;1,700;1,800&family=Hanken+Grotesk:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: a 1920×1080 digiboard stage scaled to fit the window. Film first (4:3, left), the route as a
+   "canal strip" timeline under the film, archive card + navy map on the right. Overlays sit on the stage.
+   Single-theme on purpose: this is a mock-up of one physical screen in the HUA house style. */
+:root {
+  --paars: #010044;      /* HUA kleur 1 */
+  --goud: #B2910A;       /* HUA kleur 2 — alleen als vlak of op paars */
+  --beige: #CEC396;
+  --lavendel: #A3A2B3;
+  --warmgrijs: #9D968D;
+  --leisteen: #636275;
+  --papier: #F3EFE4;
+  --wit: #FFFFFF;
+  --goudlicht: #EFE7C6;
+  --water: #BFC6DD;
+  --kaart-bg: #0B0A52;
+  --kaart-straat: #1F1E6E;
+  --kaart-water: #4B58A2;
+  --canvas: #15141D;
+  --canvas-2: #232130;
+  --canvas-line: #3A3850;
+  --canvas-fg: #ECEAF3;
+  --canvas-muted: #A9A7BA;
+  --display: "Archivo", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --body: "Hanken Grotesk", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  color-scheme: dark;
+}
+html, body { height: 100%; }
+body {
+  background: var(--canvas); color: var(--canvas-fg); font-family: var(--body);
+  display: flex; flex-direction: column; box-sizing: border-box; overflow: hidden;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 0;
+}
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 4px solid var(--goud); outline-offset: 3px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- Prototype bar (page chrome, not part of the digiboard) ---------- */
+.proto { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; padding-block: 12px; }
+.proto-title { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.proto-title strong { font: 700 15px/1.2 var(--display); letter-spacing: .02em; }
+.proto-title span { font-size: 13px; color: var(--canvas-muted); }
+.proto nav { display: flex; flex-wrap: wrap; gap: 6px; }
+.proto nav button {
+  font: 600 13px/1 var(--body); background: var(--canvas-2); color: var(--canvas-fg);
+  border: 1px solid var(--canvas-line); padding: 8px 11px;
+}
+.proto nav button[aria-current="true"] { background: var(--goud); border-color: var(--goud); color: var(--paars); }
+.viewport { flex: 1; min-height: 0; position: relative; margin-bottom: 14px; }
+
+/* ---------- Stage ---------- */
+.stage {
+  position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px;
+  transform: translate(-50%, -50%) scale(var(--s, .5)); transform-origin: 50% 50%;
+  background: var(--papier); color: var(--paars); overflow: hidden; font-size: 22px; line-height: 1.5;
+  box-shadow: 0 30px 90px rgba(0, 0, 0, .55); user-select: none; -webkit-user-select: none;
+}
+.stage p, .stage h2, .stage h3 { margin: 0; }
+.ico { width: 28px; height: 28px; flex: none; }
+
+/* Header */
+.hdr { position: absolute; left: 40px; right: 40px; top: 0; height: 92px; display: flex; align-items: center; gap: 28px; }
+.logo { display: flex; flex-direction: column; font: italic 800 13px/14px var(--display); letter-spacing: .14em; color: var(--paars); white-space: pre; }
+.logo i { font-weight: 600; }
+.logo.wit { color: var(--wit); }
+.hdr-title { display: flex; flex-direction: column; gap: 2px; padding-left: 28px; border-left: 3px solid var(--goud); }
+.hdr-title .t1 { font: italic 800 36px/1.05 var(--display); }
+.hdr-title .t2 { font: 600 15px/1.2 var(--body); letter-spacing: .12em; text-transform: uppercase; color: var(--leisteen); }
+.hdr-slash { flex: 1; overflow: hidden; white-space: nowrap; color: var(--goud); font: 600 18px var(--display); letter-spacing: .1em; align-self: center; }
+.hdr-actions { display: flex; gap: 12px; }
+.hbtn {
+  height: 64px; padding: 0 22px; display: flex; align-items: center; gap: 10px;
+  background: transparent; border: 3px solid var(--paars); color: var(--paars); font: 700 21px var(--display);
+}
+.hbtn[aria-pressed="true"] { background: var(--paars); color: var(--wit); }
+
+/* Film */
+.film { position: absolute; left: 40px; top: 108px; width: 1120px; height: 840px; background: #000; overflow: hidden; }
+.film canvas { width: 100%; height: 100%; display: block; }
+.film-year { position: absolute; left: 20px; top: 20px; background: var(--goud); color: var(--paars); font: italic 800 32px/1 var(--display); padding: 10px 16px; }
+.film-note { position: absolute; right: 16px; top: 20px; background: rgba(1, 0, 68, .78); color: var(--wit); font: 600 15px/1.2 var(--body); padding: 8px 12px; }
+.bubble {
+  position: absolute; left: 20px; bottom: 20px; max-width: 900px; display: flex; gap: 18px; align-items: center;
+  background: var(--goud); color: var(--paars); padding: 16px 28px 16px 16px;
+  transition: transform .45s cubic-bezier(.2, .8, .2, 1), opacity .45s;
+}
+.bubble.out { transform: translateY(30px); opacity: 0; pointer-events: none; }
+.bubble .q { width: 64px; height: 64px; flex: none; display: grid; place-items: center; background: var(--paars); color: var(--goud); font: 800 42px/1 var(--display); }
+.bubble small { display: block; font: 600 15px/1.2 var(--body); letter-spacing: .12em; text-transform: uppercase; }
+.bubble p { font: 700 30px/1.2 var(--display); }
+.toast {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 18px;
+  background: rgba(1, 0, 68, .9); color: var(--wit); padding: 24px 36px; font: italic 800 40px/1.1 var(--display); white-space: nowrap;
+}
+.toast .arrows { color: var(--goud); letter-spacing: -.1em; }
+
+/* Route strip (timeline + mini-map under the film) */
+.route { position: absolute; left: 40px; top: 964px; width: 1120px; height: 96px; display: flex; align-items: center; gap: 14px; }
+.rbtn { width: 76px; height: 76px; flex: none; display: grid; place-items: center; background: var(--wit); border: 3px solid var(--paars); color: var(--paars); }
+.rbtn.play { width: 96px; height: 96px; background: var(--goud); border: 0; }
+.rbtn.play .ico { width: 48px; height: 48px; }
+.strip { position: relative; flex: 1; height: 96px; touch-action: none; cursor: pointer; }
+.canal { position: absolute; left: 0; right: 0; top: 40px; height: 26px; background: var(--water); }
+.sailed { position: absolute; left: 0; top: 40px; height: 26px; width: 0; background: var(--goud); }
+.sboat { position: absolute; top: 0; width: 44px; height: 34px; transform: translateX(-50%); color: var(--paars); pointer-events: none; }
+.sboat::after { content: ""; position: absolute; left: 50%; top: 32px; width: 3px; height: 40px; margin-left: -1.5px; background: var(--paars); }
+.spin {
+  position: absolute; top: 53px; transform: translate(-50%, -50%); display: grid; place-items: center;
+  font: 700 17px/1 var(--display); border: 3px solid var(--paars); background: var(--wit); color: var(--paars); padding: 0;
+}
+.spin.brug { width: 46px; height: 46px; background: var(--paars); color: var(--wit); border-color: var(--wit); font-size: 20px; }
+.spin.plek { width: 36px; height: 36px; font-size: 14px; }
+.spin.on { width: 56px; height: 56px; background: var(--goud); color: var(--paars); border-color: var(--paars); font-size: 24px; z-index: 2; }
+.rtime { width: 120px; flex: none; font: 700 22px/1.2 var(--display); font-variant-numeric: tabular-nums; text-align: right; }
+.rtime span { display: block; font: 500 16px var(--body); color: var(--leisteen); }
+
+/* Archive card */
+.card {
+  position: absolute; left: 1192px; top: 108px; width: 688px; height: 600px; box-sizing: border-box;
+  background: var(--wit); padding: 26px 32px 32px; display: flex; flex-direction: column; gap: 18px;
+}
+.card-tab { display: flex; align-items: center; gap: 14px; font: 600 15px/1.2 var(--body); letter-spacing: .12em; text-transform: uppercase; color: var(--leisteen); }
+.card-tab .sl { flex: 1; overflow: hidden; white-space: nowrap; color: var(--goud); letter-spacing: .1em; }
+.card-head { display: flex; gap: 20px; align-items: center; }
+.num { width: 80px; height: 80px; flex: none; display: grid; place-items: center; background: var(--paars); color: var(--wit); font: 800 42px/1 var(--display); }
+.num.small { font-size: 22px; }
+.card-kind { font: 600 15px/1.2 var(--body); letter-spacing: .12em; text-transform: uppercase; color: var(--leisteen); }
+.card-title { font: italic 800 42px/1.05 var(--display); text-wrap: balance; }
+.card-text { flex: 1; min-height: 0; overflow: auto; padding-right: 10px; }
+.card-text.fade { -webkit-mask-image: linear-gradient(#000 78%, transparent); mask-image: linear-gradient(#000 78%, transparent); }
+.card-text::-webkit-scrollbar { width: 10px; }
+.card-text::-webkit-scrollbar-thumb { background: var(--lavendel); }
+.card-text .muted { color: var(--leisteen); font-style: italic; }
+.tiles { display: grid; grid-template-columns: repeat(5, 1fr); }
+.tile { aspect-ratio: 1; border: 0; padding: 0; position: relative; display: block; }
+
+/* Sepia photo placeholder (stands in for archive images) */
+.ph { position: relative; overflow: hidden; background: linear-gradient(var(--a, 160deg), #DBCFAE, #8C7F67); }
+.ph::after {
+  content: ""; position: absolute; inset: 0; opacity: .6; mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .33 0 0 0 0 .27 0 0 0 0 .2 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.ph svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: rgba(52, 42, 30, .55); }
+.ph .zoom { position: absolute; right: 6px; bottom: 6px; width: 30px; height: 30px; display: grid; place-items: center; background: var(--paars); color: var(--wit); z-index: 1; }
+.ph .zoom svg { position: static; width: 18px; height: 18px; fill: none; }
+
+/* Map */
+.map { position: absolute; left: 1192px; top: 732px; width: 688px; height: 328px; background: var(--kaart-bg); overflow: hidden; }
+.map svg.base { position: absolute; inset: 0; }
+.mpin {
+  position: absolute; transform: translate(-50%, -50%); display: grid; place-items: center; padding: 0;
+  border: 3px solid var(--wit); background: var(--kaart-bg); color: var(--wit); font: 700 15px/1 var(--display); width: 40px; height: 40px;
+}
+.mpin.brug { width: 50px; height: 50px; background: var(--wit); color: var(--paars); border-color: var(--paars); font-size: 20px; }
+.mpin.on { width: 60px; height: 60px; background: var(--goud); color: var(--paars); border-color: var(--wit); font-size: 26px; z-index: 5; }
+.mboat { position: absolute; width: 48px; height: 48px; transform: translate(-50%, -50%); z-index: 4; pointer-events: none; }
+.num svg { width: 64px; height: 48px; }
+.map-chip { position: absolute; display: flex; align-items: center; gap: 10px; background: var(--wit); color: var(--paars); font: 500 17px/1.2 var(--body); padding: 9px 14px; }
+.map-chip.dom { background: transparent; color: var(--water); border: 2px solid var(--kaart-water); padding: 6px 10px; font-size: 15px; }
+.map-chip.dom i { width: 12px; height: 12px; background: var(--water); }
+
+/* ---------- Overlays ---------- */
+.layer { position: absolute; inset: 0; }
+.scrim { background: rgba(1, 0, 68, .84); }
+
+/* Attract: HUA tile mosaic */
+.attract { z-index: 50; display: grid; grid-template-columns: repeat(16, 120px); grid-template-rows: repeat(9, 120px); background: var(--papier); cursor: pointer; }
+.mt { transition: opacity .9s ease; }
+.mt.fading { opacity: 0; }
+.a-title { grid-column: 2 / 8; grid-row: 2 / 5; background: var(--paars); color: var(--wit); padding: 34px 40px; display: flex; flex-direction: column; justify-content: space-between; }
+.a-title .sl { color: var(--goud); font: 600 20px var(--display); letter-spacing: .1em; white-space: nowrap; overflow: hidden; }
+.a-title h2 { margin: 0; font: italic 800 84px/.98 var(--display); }
+.a-title p { font: 600 20px/1.2 var(--body); letter-spacing: .12em; text-transform: uppercase; color: var(--goud); }
+.a-cta { grid-column: 2 / 8; grid-row: 6 / 8; background: var(--goud); color: var(--paars); border: 0; display: flex; align-items: center; gap: 32px; padding: 0 40px; text-align: left; }
+.a-cta .hand { width: 150px; height: 150px; flex: none; display: grid; place-items: center; background: var(--paars); color: var(--goud); }
+.a-cta .hand svg { width: 96px; height: 96px; }
+.a-cta strong { display: block; font: italic 800 56px/1 var(--display); }
+.a-cta span { display: block; font: 500 30px/1.3 var(--body); }
+.a-cta em { display: block; font: 600 17px/1.4 var(--body); font-style: normal; letter-spacing: .12em; text-transform: uppercase; margin-top: 6px; }
+.a-film { grid-column: 8 / 16; grid-row: 2 / 8; background: #000; position: relative; }
+.a-film canvas { width: 100%; height: 100%; display: block; }
+.a-now { grid-column: 8 / 12; grid-row: 8 / 9; background: var(--wit); display: flex; align-items: center; }
+.a-now .num { width: 120px; height: 120px; font-size: 56px; }
+.a-now div { padding: 0 24px; }
+.a-now small { display: block; font: 600 15px/1.2 var(--body); letter-spacing: .12em; text-transform: uppercase; color: var(--leisteen); }
+.a-now strong { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font: italic 800 30px/1.1 var(--display); }
+.a-logo { grid-column: 2 / 4; grid-row: 8 / 10; background: var(--wit); display: grid; place-items: center; }
+.a-logo .logo { font-size: 17px; line-height: 19px; }
+@keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+.a-cta .hand { animation: pulse 2.4s ease-in-out infinite; }
+
+/* Onboarding (3 steps) */
+.onboard { z-index: 60; display: grid; place-items: center; }
+.ob { width: 1300px; height: 780px; display: grid; grid-template-columns: 560px 1fr; background: var(--papier); }
+.ob-art { background: var(--paars); display: grid; place-items: center; }
+.ob-art svg { width: 460px; height: 460px; }
+.ob-body { padding: 56px 64px; display: flex; flex-direction: column; gap: 24px; }
+.ob-top { display: flex; justify-content: space-between; align-items: center; }
+.ob-count { font: 600 16px/1.2 var(--body); letter-spacing: .12em; text-transform: uppercase; color: var(--leisteen); }
+.ob-dots { display: flex; gap: 10px; }
+.ob-dots i { width: 18px; height: 18px; background: var(--lavendel); }
+.ob-dots i.on { background: var(--goud); }
+.ob h2 { margin: 0; font: italic 800 72px/1 var(--display); text-wrap: balance; }
+.ob p.lead { font: 400 30px/1.45 var(--body); }
+.ob-lang { display: flex; flex-direction: column; gap: 12px; }
+.ob-lang small { font: 600 16px/1.2 var(--body); letter-spacing: .12em; text-transform: uppercase; color: var(--leisteen); }
+.ob-lang div { display: flex; }
+.btn {
+  min-height: 80px; padding: 0 32px; display: inline-flex; align-items: center; gap: 14px;
+  font: 700 24px/1.1 var(--display); border: 3px solid var(--paars); background: var(--wit); color: var(--paars);
+}
+.btn.primary { background: var(--goud); border-color: var(--goud); }
+.btn.dark, .btn[aria-pressed="true"] { background: var(--paars); color: var(--wit); }
+.btn.ghost-w { background: transparent; border-color: var(--wit); color: var(--wit); }
+.ob-foot { margin-top: auto; display: flex; justify-content: space-between; align-items: center; }
+
+/* Lightbox */
+.lightbox { z-index: 70; background: var(--paars); display: grid; grid-template-columns: 1fr 620px; }
+.lb-img { position: relative; padding: 48px; display: grid; place-items: center; }
+.lb-photo { width: 1100px; height: 825px; }
+.lb-photo span { position: absolute; left: 24px; bottom: 20px; z-index: 1; color: var(--wit); font: 600 18px var(--body); background: rgba(1, 0, 68, .6); padding: 6px 10px; }
+.lb-nav { position: absolute; top: 50%; transform: translateY(-50%); width: 88px; height: 88px; display: grid; place-items: center; background: var(--wit); border: 0; color: var(--paars); }
+.lb-nav .ico { width: 40px; height: 40px; }
+.lb-nav.prev { left: 70px; }
+.lb-nav.next { right: 70px; }
+.lb-side { background: var(--papier); padding: 48px 52px; display: flex; flex-direction: column; gap: 22px; }
+.lb-side .kicker { font: 600 16px/1.2 var(--body); letter-spacing: .12em; text-transform: uppercase; color: var(--leisteen); }
+.lb-side h2 { margin: 0; font: italic 800 48px/1.05 var(--display); }
+.lb-side .src { font-size: 18px; color: var(--leisteen); }
+.lb-side a { color: var(--paars); font: 600 18px/1.3 var(--body); }
+.lb-side code { font: 500 15px/1.3 ui-monospace, Menlo, Consolas, monospace; color: var(--leisteen); word-break: break-all; }
+.lb-thumbs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+.lb-thumbs button { aspect-ratio: 1; border: 4px solid transparent; padding: 0; }
+.lb-thumbs button[aria-current="true"] { border-color: var(--goud); }
+
+/* About: side sheet */
+.about { z-index: 70; }
+.about .scrim { position: absolute; inset: 0; }
+.sheet { position: absolute; top: 0; right: 0; bottom: 0; width: 800px; background: var(--wit); padding: 52px 60px; box-sizing: border-box; display: flex; flex-direction: column; gap: 26px; box-shadow: -30px 0 80px rgba(0, 0, 0, .35); }
+.sheet-top { display: flex; justify-content: space-between; align-items: flex-start; }
+.sheet h2 { margin: 0; font: italic 800 48px/1.05 var(--display); }
+.sheet h3 { margin: 0 0 6px; font: 700 26px/1.2 var(--display); }
+.sheet .addr { background: var(--goudlicht); padding: 18px 22px; }
+.sheet .muted { color: var(--leisteen); font-size: 18px; }
+
+/* Idle banner */
+.idle { position: absolute; left: 0; right: 0; bottom: 0; height: 160px; z-index: 80; background: var(--paars); color: var(--wit); display: flex; align-items: center; gap: 36px; padding: 0 56px; box-sizing: border-box; }
+.idle .bar { position: absolute; left: 0; top: 0; height: 10px; background: var(--goud); width: 100%; }
+.idle .count { font: 800 76px/1 var(--display); color: var(--goud); width: 110px; text-align: center; font-variant-numeric: tabular-nums; }
+.idle h2 { margin: 0; font: italic 800 44px/1.1 var(--display); }
+.idle p { font-size: 24px; }
+.idle .btn { margin-left: auto; }
+
+/* Finish: Vaarbewijs */
+.finish { z-index: 65; display: grid; place-items: center; }
+.cert { width: 1240px; box-sizing: border-box; background: var(--papier); padding: 52px 72px 56px; outline: 3px solid var(--paars); outline-offset: -18px; display: flex; flex-direction: column; gap: 22px; }
+.cert .sl { color: var(--goud); font: 600 20px var(--display); letter-spacing: .1em; white-space: nowrap; overflow: hidden; }
+.cert .kicker { font: 600 18px/1.2 var(--body); letter-spacing: .14em; text-transform: uppercase; color: var(--leisteen); }
+.cert h2 { margin: 0; font: italic 800 72px/1 var(--display); }
+.cert p.lead { font-size: 30px; }
+.stamps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; margin-block: 8px; }
+.stamp { border: 4px solid var(--paars); padding: 18px; display: flex; flex-direction: column; gap: 6px; background: var(--wit); }
+.stamp:nth-child(1) { transform: rotate(-2deg); }
+.stamp:nth-child(2) { transform: rotate(1.5deg); }
+.stamp:nth-child(3) { transform: rotate(-1deg); }
+.stamp:nth-child(4) { transform: rotate(2deg); }
+.stamp .num { width: 64px; height: 64px; font-size: 34px; }
+.stamp strong { font: 700 26px/1.15 var(--display); }
+.stamp span { display: flex; align-items: center; gap: 8px; font: 600 17px var(--body); letter-spacing: .1em; text-transform: uppercase; color: var(--leisteen); }
+.cert-foot { display: flex; align-items: center; gap: 18px; }
+.cert-foot .date { margin-left: auto; color: var(--leisteen); font-size: 20px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .bubble, .mt { transition: none; }
+  .a-cta .hand { animation: none; }
+}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z" fill="currentColor"/></symbol>
+  <symbol id="i-prev" viewBox="0 0 24 24"><path d="M15 4.5 7.5 12l7.5 7.5" fill="none" stroke="currentColor" stroke-width="2.6"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="M9 4.5l7.5 7.5L9 19.5" fill="none" stroke="currentColor" stroke-width="2.6"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.4 2.5 3.6 5.5 3.6 9s-1.2 6.5-3.6 9c-2.4-2.5-3.6-5.5-3.6-9S9.6 5.5 12 3z"/></g></symbol>
+  <symbol id="i-sound" viewBox="0 0 24 24"><path d="M3.5 9v6h4l5.5 4.5v-15L7.5 9z" fill="currentColor"/><path d="M16 9a4.2 4.2 0 0 1 0 6M18.6 6.4a8 8 0 0 1 0 11.2" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24"><path d="M3.5 9v6h4l5.5 4.5v-15L7.5 9z" fill="currentColor"/><path d="M16 9l5 6M21 9l-5 6" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.4 2.3c-.6.3-.9.8-.9 1.4V14M12 16.5V18"/></g></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 10.5v7M12 6.5v1.5"/></g></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.8"/></symbol>
+  <symbol id="i-redo" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 3.5v5h5"/></g></symbol>
+  <symbol id="i-map" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 6.5l6-2.5 6 2.5 6-2.5v13.5l-6 2.5-6-2.5-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></g></symbol>
+  <symbol id="i-zoom" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.6"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/></g></symbol>
+  <symbol id="i-hand" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9.5 12V5.8a1.6 1.6 0 0 1 3.2 0v5l4 .8a2 2 0 0 1 1.6 2.2l-.6 4.4a2 2 0 0 1-2 1.8h-4.4a2 2 0 0 1-1.6-.8l-3.3-4.3a1.4 1.4 0 0 1 2-2l1.1 1.1"/><path d="M6.6 6.5a4.8 4.8 0 0 1 8.8-1.4"/></g></symbol>
+  <symbol id="i-boat" viewBox="0 0 64 48"><path d="M6 28h52l-7 14H13z" fill="#B2910A" stroke="#010044" stroke-width="3" stroke-linejoin="round"/><rect x="20" y="17" width="16" height="11" fill="#010044"/><path d="M30 17V4l11 6-11 4" fill="#B2910A" stroke="#010044" stroke-width="2.5" stroke-linejoin="round"/></symbol>
+</svg>
+
+<header class="proto">
+  <div class="proto-title">
+    <strong>Ontmoet de Oudegracht · versie B (klikbaar prototype)</strong>
+    <span>Digibord 1920×1080. Versie A staat in Figma. Na 45 s zonder aanraking verschijnt "Ben je er nog?".</span>
+  </div>
+  <nav aria-label="Schermen van het prototype">
+    <button type="button" data-go="attract">1 · Attractie</button>
+    <button type="button" data-go="start">2 · Start-uitleg</button>
+    <button type="button" data-go="main">3 · Hoofdscherm</button>
+    <button type="button" data-go="photo">4 · Foto groot</button>
+    <button type="button" data-go="about">5 · Over</button>
+    <button type="button" data-go="idle">6 · Ben je er nog?</button>
+    <button type="button" data-go="finish">7 · Vaarbewijs</button>
+  </nav>
+</header>
+
+<div class="viewport">
+  <div class="stage" id="stage" lang="nl">
+    <p class="sr" id="live" aria-live="polite"></p>
+
+    <!-- Header -->
+    <div class="hdr">
+      <div class="logo" role="img" aria-label="Het Utrechts Archief"><span>HET <i>/////////</i></span><span>UTRECHTS</span><span>ARCHIEF <i>//</i></span><span><i>///////////////</i></span><span><i>///////////////</i></span></div>
+      <div class="hdr-title">
+        <p class="t1" data-i18n="title">Ontmoet de Oudegracht</p>
+        <p class="t2" data-i18n="subtitle">Vaar mee door 1929 · 900 jaar Oudegracht</p>
+      </div>
+      <div class="hdr-slash" aria-hidden="true">/ / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / /</div>
+      <div class="hdr-actions">
+        <button type="button" class="hbtn" id="btnLang"><svg class="ico"><use href="#i-globe"/></svg><span data-i18n="lang">English</span></button>
+        <button type="button" class="hbtn" id="btnSound" aria-pressed="false"><svg class="ico"><use href="#i-mute"/></svg><span data-i18n="soundOff">Geluid uit</span></button>
+        <button type="button" class="hbtn" id="btnHelp"><svg class="ico"><use href="#i-help"/></svg><span data-i18n="help">Uitleg</span></button>
+        <button type="button" class="hbtn" id="btnAbout"><svg class="ico"><use href="#i-info"/></svg><span data-i18n="about">Over</span></button>
+      </div>
+    </div>
+
+    <!-- Film -->
+    <div class="film" role="img" id="filmBox" aria-label="Film uit 1929, opgenomen vanaf een varende boot op de Oudegracht">
+      <canvas id="film" width="1120" height="840"></canvas>
+      <div class="film-year">1929</div>
+      <div class="film-note" data-i18n="filmNote">Voorbeeldbeeld · hier komt de film uit 1929</div>
+      <div class="bubble out" id="bubble">
+        <div class="q" aria-hidden="true">?</div>
+        <div><small data-i18n="kijkvraag">Kijkvraag</small><p id="bubbleText"></p></div>
+      </div>
+      <div class="toast" id="toast" hidden><span class="arrows" id="toastArrows">▶▶</span><span id="toastText"></span></div>
+    </div>
+
+    <!-- Route strip -->
+    <div class="route">
+      <button type="button" class="rbtn" id="btnPrev"><svg class="ico"><use href="#i-prev"/></svg><span class="sr" data-i18n="prev">Vorige plek</span></button>
+      <button type="button" class="rbtn play" id="btnPlay"><svg class="ico"><use href="#i-pause" id="playUse"/></svg><span class="sr" id="playLabel">Film pauzeren</span></button>
+      <button type="button" class="rbtn" id="btnNext"><svg class="ico"><use href="#i-next"/></svg><span class="sr" data-i18n="next">Volgende plek</span></button>
+      <div class="strip" id="strip" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="150" aria-valuenow="0" aria-label="Route en tijd in de film">
+        <div class="canal"></div>
+        <div class="sailed" id="sailed"></div>
+        <svg class="sboat" id="sboat" viewBox="0 0 64 48" aria-hidden="true"><use href="#i-boat"/></svg>
+      </div>
+      <div class="rtime"><b id="tNow">0:00</b><span id="tTotal">/ 2:30</span></div>
+    </div>
+
+    <!-- Archive card -->
+    <section class="card" aria-labelledby="cardTitle">
+      <div class="card-tab"><span id="cardCount">Start</span><span class="sl" aria-hidden="true">/ / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / /</span></div>
+      <div class="card-head">
+        <div class="num" id="cardNum" aria-hidden="true">1</div>
+        <div><p class="card-kind" id="cardKind">Brug</p><h2 class="card-title" id="cardTitle">De Gaardbrug</h2></div>
+      </div>
+      <div class="card-text" id="cardText"></div>
+      <div class="tiles" id="cardTiles"></div>
+    </section>
+
+    <!-- Map -->
+    <div class="map" id="map" aria-label="Kaart van de route"></div>
+
+    <!-- Attract mode -->
+    <div class="layer attract" id="attract">
+      <div class="a-title"><div class="sl" aria-hidden="true">/ / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / /</div><h2 data-i18n="title">Ontmoet de Oudegracht</h2><p data-i18n="subtitle">Vaar mee door 1929 · 900 jaar Oudegracht</p></div>
+      <button type="button" class="a-cta" id="attractCta">
+        <div class="hand" aria-hidden="true"><svg><use href="#i-hand"/></svg></div>
+        <div><strong data-i18n="attractCta">Tik op het scherm</strong><span data-i18n="attractCta2">en vaar zelf mee</span><em>Touch the screen to start</em></div>
+      </button>
+      <div class="a-film"><canvas id="filmA" width="960" height="720"></canvas></div>
+      <div class="a-now"><div class="num" id="aNum">1</div><div><small data-i18n="attractNow">De boot vaart nu bij</small><strong id="aTitle">De Gaardbrug</strong></div></div>
+      <div class="a-logo"><div class="logo" role="img" aria-label="Het Utrechts Archief"><span>HET <i>/////////</i></span><span>UTRECHTS</span><span>ARCHIEF <i>//</i></span><span><i>///////////////</i></span><span><i>///////////////</i></span></div></div>
+    </div>
+
+    <!-- Onboarding -->
+    <div class="layer scrim onboard" id="onboard" hidden>
+      <div class="ob" role="dialog" aria-modal="true" aria-labelledby="obTitle">
+        <div class="ob-art" id="obArt" aria-hidden="true"></div>
+        <div class="ob-body">
+          <div class="ob-top"><span class="ob-count" id="obCount">Stap 1 van 3</span><div class="ob-dots" id="obDots"><i class="on"></i><i></i><i></i></div></div>
+          <h2 id="obTitle">Welkom aan boord!</h2>
+          <p class="lead" id="obText"></p>
+          <div class="ob-lang" id="obLang">
+            <small data-i18n="langLabel">Kies je taal · Choose your language</small>
+            <div><button type="button" class="btn" data-lang="nl" aria-pressed="true">Nederlands</button><button type="button" class="btn" data-lang="en" aria-pressed="false">English</button></div>
+          </div>
+          <div class="ob-foot">
+            <button type="button" class="btn" id="obSkip" data-i18n="skip">Overslaan</button>
+            <button type="button" class="btn primary" id="obNext"><span id="obNextLabel">Volgende</span><svg class="ico"><use href="#i-arrow"/></svg></button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Lightbox -->
+    <div class="layer lightbox" id="lightbox" role="dialog" aria-modal="true" aria-labelledby="lbTitle" hidden>
+      <div class="lb-img">
+        <div class="ph lb-photo" id="lbPhoto"></div>
+        <button type="button" class="lb-nav prev" id="lbPrev"><svg class="ico"><use href="#i-prev"/></svg><span class="sr" data-i18n="prevPhoto">Vorige foto</span></button>
+        <button type="button" class="lb-nav next" id="lbNext"><svg class="ico"><use href="#i-next"/></svg><span class="sr" data-i18n="nextPhoto">Volgende foto</span></button>
+      </div>
+      <div class="lb-side">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <span class="kicker" id="lbKicker">Uit het archief</span>
+          <button type="button" class="btn" id="lbClose"><svg class="ico"><use href="#i-close"/></svg><span data-i18n="close">Sluiten</span></button>
+        </div>
+        <h2 id="lbTitle">Foto 1 van 5</h2>
+        <p id="lbCaption"></p>
+        <p class="src" data-i18n="lbSource">Bron: Het Utrechts Archief</p>
+        <div class="lb-thumbs" id="lbThumbs"></div>
+        <p style="margin-top:auto"><a id="lbLink" href="#" target="_blank" rel="noopener" data-i18n="lbLink">Bekijk de echte foto op hetutrechtsarchief.nl</a><br><code id="lbId"></code></p>
+      </div>
+    </div>
+
+    <!-- About side sheet -->
+    <div class="layer about" id="about" hidden>
+      <div class="scrim" id="aboutScrim"></div>
+      <aside class="sheet" role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
+        <div class="sheet-top">
+          <div class="logo" role="img" aria-label="Het Utrechts Archief" style="font-size:17px;line-height:19px"><span>HET <i>/////////</i></span><span>UTRECHTS</span><span>ARCHIEF <i>//</i></span><span><i>///////////////</i></span><span><i>///////////////</i></span></div>
+          <button type="button" class="btn" id="aboutClose"><svg class="ico"><use href="#i-close"/></svg><span data-i18n="close">Sluiten</span></button>
+        </div>
+        <h2 id="aboutTitle" data-i18n="aboutTitle">Over deze toepassing</h2>
+        <div><h3 data-i18n="aboutHua">Over Het Utrechts Archief</h3><p data-i18n="aboutHuaText"></p></div>
+        <div class="addr"><strong>Het Utrechts Archief</strong><br>Hamburgerstraat 28, Utrecht<br>hetutrechtsarchief.nl</div>
+        <div><h3 data-i18n="aboutApp">Over de vaartocht</h3><p data-i18n="aboutAppText"></p></div>
+        <div><h3 data-i18n="makers">Gemaakt door</h3><p data-i18n="makersText"></p></div>
+        <p class="muted" data-i18n="mapCredit">Kaart: © OpenStreetMap-bijdragers</p>
+      </aside>
+    </div>
+
+    <!-- Idle banner -->
+    <div class="idle" id="idle" role="alertdialog" aria-labelledby="idleTitle" aria-describedby="idleText" hidden>
+      <div class="bar" id="idleBar"></div>
+      <div class="count" id="idleCount" aria-hidden="true">15</div>
+      <div><h2 id="idleTitle" data-i18n="idleTitle">Ben je er nog?</h2><p id="idleText"></p></div>
+      <button type="button" class="btn primary" id="idleBtn"><svg class="ico"><use href="#i-check"/></svg><span data-i18n="idleBtn">Ik kijk nog</span></button>
+    </div>
+
+    <!-- Finish: Vaarbewijs -->
+    <div class="layer scrim finish" id="finish" hidden>
+      <div class="cert" role="dialog" aria-modal="true" aria-labelledby="certTitle">
+        <div class="sl" aria-hidden="true">/ / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / /</div>
+        <p class="kicker" data-i18n="certLabel">Vaarbewijs · Ontmoet de Oudegracht</p>
+        <h2 id="certTitle" data-i18n="certTitle">Je hebt de Oudegracht bevaren!</h2>
+        <p class="lead" data-i18n="certText"></p>
+        <div class="stamps" id="stamps"></div>
+        <div class="cert-foot">
+          <button type="button" class="btn primary" id="btnAgain"><svg class="ico"><use href="#i-redo"/></svg><span data-i18n="again">Vaar opnieuw</span></button>
+          <button type="button" class="btn" id="btnChoose"><svg class="ico"><use href="#i-map"/></svg><span data-i18n="choose">Kies zelf een plek</span></button>
+          <span class="date" id="certDate"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+'use strict';
+
+/* ------------------------------------------------------------------ */
+/* Content (texts from 'Bronmateriaal Oudegracht', HUA; EN = concept)  */
+/* ------------------------------------------------------------------ */
+const DURATION = 150; // seconds of the placeholder film
+const INTRO = {
+  title: { nl: 'Vaar mee over de Oudegracht', en: 'Sail along the Oudegracht' },
+  text: {
+    nl: 'Tussen de Gaardbrug en de Bezembrug ligt een bijzonder stuk van de Utrechtse Oudegracht. Je vindt er historische bruggen, oude handelshuizen, werfkelders en sporen van het middeleeuwse handelsleven. Een aantal plekken worden tijdens het boottochtje uitgelicht.',
+    en: 'Between the Gaardbrug and the Bezembrug lies a special stretch of Utrecht’s Oudegracht. You will find historic bridges, old merchant houses, wharf cellars and traces of medieval trade. Several places are highlighted during the boat trip.',
+  },
+};
+const STOPS = [
+  { code: '1', kind: 'brug', t: 8, m: [0, 0],
+    title: { nl: 'De Gaardbrug', en: 'The Gaardbrug' },
+    text: { nl: 'De Gaardbrug is een van de bruggen over de Utrechtse Oudegracht en ontleent haar naam aan de vroegere bisschoppelijke tuin, die ook wel de ‘gaard’ werd genoemd. Vanaf de brug is er zicht op de Oudegracht en de Domtoren, dit maakt het een populaire plek om foto’s te maken.',
+            en: 'The Gaardbrug is one of the bridges over Utrecht’s Oudegracht. It is named after the former bishop’s garden, also called the ‘gaard’. From the bridge you can see the Oudegracht and the Dom Tower, which makes it a popular spot for photos.' },
+    q: { nl: 'Kijk goed: zie jij de Domtoren boven de huizen?', en: 'Look closely: can you spot the Dom Tower above the houses?' },
+    imgs: ['E154E77CBAE1BBADE0538F04000A554F', '0B35692A2EFE5C49924AB82E3B6FEA43'], sil: ['brug', 'toren'] },
+  { code: '1a', kind: 'plek', t: 22, m: [0.14, 1],
+    title: { nl: 'De middeleeuwse werven en werfkelders', en: 'The medieval wharves and wharf cellars' },
+    text: { nl: 'Langs de gracht zie je de bijzondere combinatie van een hoger gelegen straat en een lager gelegen werf aan het water. Handelaren gebruikten de werfkelders om goederen op te slaan en rechtstreeks vanaf schepen aan te voeren. Zo groeide de Oudegracht uit tot een belangrijke handelsroute door de stad.',
+            en: 'Along the canal you see the special combination of a street up high and a wharf down by the water. Merchants used the wharf cellars to store goods and to unload them straight from the ships. This is how the Oudegracht grew into an important trade route through the city.' },
+    q: { nl: 'Zie jij de deuren onder de straat, vlak bij het water? Daar liggen de werfkelders.', en: 'Can you see the doors below the street, right by the water? Those are the wharf cellars.' },
+    imgs: ['17304FEB14DD50B580B52031DBDAE08C'], sil: ['huizen'] },
+  { code: '1b', kind: 'plek', t: 34, m: [0.26, -1],
+    title: { nl: 'Café De Postillon', en: 'Café De Postillon' }, text: null,
+    q: { nl: 'Wat zie jij aan de kant: mensen, fietsen of boten?', en: 'What do you see on the side: people, bikes or boats?' },
+    imgs: ['FF48325FF02695B5E0538F04000A4889'], sil: ['huizen'] },
+  { code: '1c', kind: 'plek', t: 48, m: [0.38, 1],
+    title: { nl: 'Lijnmarkt en Lichte Gaard', en: 'Lijnmarkt and Lichte Gaard' }, text: null,
+    q: { nl: 'Tel jij hoeveel boten er langs de kant liggen?', en: 'Can you count the boats moored along the side?' },
+    imgs: ['B92A187339A5B6C3E0534701000ABA07', '74208D558E535B50BA7C6690258D82BD', 'FCC5D27D5122834BE0538F04000A363D', '914585185317B66CE0534701000A4FFB', 'E7B5AE826B105025BA2D34396DA909A1'], sil: ['huizen', 'toren', 'boot', 'huizen', 'brug'] },
+  { code: '2', kind: 'brug', t: 64, m: [0.52, 0],
+    title: { nl: 'Maartensbrug', en: 'Maartensbrug' },
+    text: { nl: 'De Maartensbrug is de oudste brug over de Utrechtse Oudegracht. De brug werd oorspronkelijk de Borchbrug genoemd, omdat hij toegang gaf tot de bisschoppelijke burcht op de plek van het huidige Domplein. De eerste stenen brug werd in 1404 gebouwd en in 1906 verbreed om ruimte te maken voor het toenemende verkeer en de paardentram. De huidige naam verwijst naar Sint-Maarten, de beschermheilige van Utrecht.',
+            en: 'The Maartensbrug is the oldest bridge over Utrecht’s Oudegracht. It was first called the Borchbrug, because it led to the bishop’s castle where the Domplein is today. The first stone bridge was built in 1404 and widened in 1906 to make room for more traffic and the horse-drawn tram. Its name refers to Saint Martin, the patron saint of Utrecht.' },
+    q: { nl: 'Hier lag al in 1404 een stenen brug. Zie jij hem?', en: 'There has been a stone bridge here since 1404. Can you see it?' },
+    imgs: ['C744769E072555D49E2E03E92DBCB604', '62665B8EA2525EC3A01EDA19075CF809', 'B2BD88E3DE5B2173E0534701000A486F', '9196B3E9A5CA84CCE0534701000AE217', '40B5CB65EE7835E2E0638F04000A82E2'], sil: ['brug', 'huizen', 'brug', 'toren', 'boot'] },
+  { code: '2a', kind: 'plek', t: 82, m: [0.66, 1],
+    title: { nl: 'Vismarkt', en: 'Vismarkt (Fish Market)' },
+    text: { nl: 'De Vismarkt is de oudste markt van Utrecht. Al eeuwenlang wordt op het gedeelte van de Oudegracht tussen de Stadhuisbrug en de Maartensbrug vis verhandeld. Dit deel van de gracht ontleent zijn naam dan ook aan de markt.',
+            en: 'The Vismarkt is the oldest market in Utrecht. For centuries, fish has been traded on the part of the Oudegracht between the Stadhuisbrug and the Maartensbrug. This part of the canal is named after the market.' },
+    q: { nl: 'Stel je voor: hier rook het naar verse vis! Welke vis zou jij kopen?', en: 'Imagine: it smelled of fresh fish here! Which fish would you buy?' },
+    imgs: ['72DD2DCB9BAC546FBBBCF5C1111CC735'], sil: ['boot'] },
+  { code: '3', kind: 'brug', t: 100, m: [0.8, 0],
+    title: { nl: 'Kalisbrug', en: 'Kalisbrug' },
+    text: { nl: 'De Kalisbrug, ook wel Visbrug genoemd, vormde een belangrijk onderdeel van de Vismarkt en diende als visafslag. Wanneer er voldoende vis was aangevoerd, kondigde de stadsomroeper de verkoop aan. De vis werd vers gehouden in viskaren die in de gracht hingen en verkocht vanaf visbanken op de brug. De traditionele vismarkt verdween aan het begin van de 20e eeuw, maar in de winkels aan de Vismarkt bleven nog lange tijd visverkopers actief. De laatste traditionele viswinkel sloot in 1970.',
+            en: 'The Kalisbrug, also called the Visbrug (Fish Bridge), was an important part of the fish market and served as the fish auction. When enough fish had come in, the town crier announced the sale. The fish was kept fresh in fish cages hanging in the canal and sold from fish stalls on the bridge. The traditional fish market disappeared in the early 20th century, but fishmongers stayed in the shops on the Vismarkt for a long time. The last traditional fish shop closed in 1970.' },
+    q: { nl: 'De vis bleef vers in manden in het water. Waarom zou dat werken?', en: 'The fish stayed fresh in baskets in the water. Why would that work?' },
+    imgs: ['452C4EF2E0F15EDA9ACADF86F8E57F51', 'B92F162A1FAB12C0E0534701000A2676', 'B92C390A7BF7CB12E0534701000AB712'], sil: ['brug', 'boot', 'huizen'] },
+  { code: '5', kind: 'brug', t: 125, m: [1, 0],
+    title: { nl: 'De Stadhuisbrug en het stadhuis', en: 'The Stadhuisbrug and the city hall' },
+    text: { nl: 'De Stadhuisbrug dankt haar naam aan het Utrechtse stadhuis dat direct aan de brug ligt. Op deze plek zetelde het stadsbestuur al vanaf de 14e eeuw. De brug ontstond in de 16e eeuw, toen twee bestaande bruggen, de Broodbrug en de Huidenbrug, met elkaar werden verbonden en overkluisd. Het plein dat hierdoor ontstond, werd gebruikt voor openbare afkondigingen van besluiten van het stadsbestuur en kreeg later de naam Stadhuisbrug.',
+            en: 'The Stadhuisbrug is named after Utrecht’s city hall, right next to the bridge. The city council has met here since the 14th century. The bridge was made in the 16th century, when two existing bridges, the Broodbrug and the Huidenbrug, were joined and vaulted over. The square this created was used to announce the council’s decisions in public and was later named Stadhuisbrug.' },
+    q: { nl: 'Hier werd vroeger nieuws omgeroepen. Wat zou jij omroepen?', en: 'News used to be announced here. What would you announce?' },
+    imgs: ['AA8056D41AB75229B8D85A70192C714D', 'E368FFAC3A8A51798AB601A94CEAB7AE', 'DB73D181F47BBAE0E0538F04000AC07C', 'B92BB223D89518E0E0534701000A7B09'], sil: ['huizen', 'brug', 'toren', 'huizen'] },
+];
+// Canal position (0 = Gaardbrug … 1 = Stadhuisbrug) at moments in the film, for the boat
+const BOAT_KEYS = [[0, -0.06], ...STOPS.map(s => [s.t, s.m[0]]), [DURATION, 1.1]];
+
+const T = {
+  nl: {
+    title: 'Ontmoet de Oudegracht', subtitle: 'Vaar mee door 1929 · 900 jaar Oudegracht',
+    lang: 'English', soundOn: 'Geluid aan', soundOff: 'Geluid uit', help: 'Uitleg', about: 'Over',
+    prev: 'Vorige plek', next: 'Volgende plek', play: 'Film afspelen', pause: 'Film pauzeren',
+    stopOf: (i, n) => `Plek ${i} van ${n}`, start: 'Start', intro: 'Voor vertrek', brug: 'Brug', plek: 'Plek onderweg',
+    kijkvraag: 'Kijkvraag', mapHint: 'Tik op een nummer om erheen te varen', dom: 'Domtoren',
+    forward: 'Vooruit naar', back: 'Terug naar', filmNote: 'Voorbeeldbeeld · hier komt de film uit 1929',
+    noText: 'Over deze plek volgt nog informatie van Het Utrechts Archief. Bekijk alvast de foto’s.',
+    photoAria: (i, n) => `Foto ${i} van ${n} groot bekijken`, sailTo: (c, name) => `Vaar naar ${c} ${name}`,
+    nowAt: name => `De boot is bij ${name}`,
+    attractNow: 'De boot vaart nu bij', attractCta: 'Tik op het scherm', attractCta2: 'en vaar zelf mee',
+    ob: [
+      ['Welkom aan boord!', 'In 1929 voer er een boot met een filmcamera over de Oudegracht. Vaar mee en ontdek wat er onderweg te zien is.'],
+      ['Volg de boot', 'Op de kaart en op de route onder de film zie je precies waar de boot nu vaart.'],
+      ['Tik en vaar', 'Tik op een nummer. De boot vaart er vanzelf heen: vooruit of achteruit.'],
+    ],
+    stepOf: i => `Stap ${i} van 3`, skip: 'Overslaan', nextStep: 'Volgende', go: 'Start de vaartocht', langLabel: 'Kies je taal · Choose your language',
+    lbFrom: 'Uit het archief', lbPhoto: (i, n) => `Foto ${i} van ${n}`, lbCaption: 'Hier komt de beschrijving uit de archiefgegevens: wat staat er op de foto en wanneer is hij gemaakt?',
+    lbSource: 'Bron: Het Utrechts Archief', lbLink: 'Bekijk de echte foto op hetutrechtsarchief.nl', close: 'Sluiten', prevPhoto: 'Vorige foto', nextPhoto: 'Volgende foto', photoAlt: 'Archieffoto (voorbeeld)',
+    aboutTitle: 'Over deze toepassing', aboutHua: 'Over Het Utrechts Archief',
+    aboutHuaText: 'Het Utrechts Archief is hét geheugen van de stad en provincie Utrecht. Wij bewaren documenten over de geschiedenis van Utrecht en we zorgen ervoor dat deze bronnen voor iedereen beschikbaar zijn.',
+    aboutApp: 'Over de vaartocht', aboutAppText: 'Gemaakt voor de tentoonstelling ‘Ontmoet de Oudegracht’ (maart 2027), ter gelegenheid van 900 jaar Oudegracht. De film uit 1929 is opgenomen vanaf een varende boot, van de Gaardbrug tot de Stadhuisbrug. De foto’s komen uit de collectie van Het Utrechts Archief.',
+    makers: 'Gemaakt door', makersText: '[Teamnaam] · [namen], studenten Web Development, Grafisch Lyceum Utrecht', mapCredit: 'Kaart: © OpenStreetMap-bijdragers',
+    idleTitle: 'Ben je er nog?', idleText: s => `Tik ergens op het scherm om verder te kijken. Over ${s} seconden begint de vaartocht opnieuw.`, idleBtn: 'Ik kijk nog',
+    certLabel: 'Vaarbewijs · Ontmoet de Oudegracht', certTitle: 'Je hebt de Oudegracht bevaren!', certText: 'Van de Gaardbrug tot het stadhuis, net als de filmploeg in 1929.',
+    certDone: 'Bevaren', certDate: d => `Gevaren op ${d}`, again: 'Vaar opnieuw', choose: 'Kies zelf een plek', locale: 'nl-NL',
+  },
+  en: {
+    title: 'Meet the Oudegracht', subtitle: 'Sail through 1929 · 900 years of the Oudegracht',
+    lang: 'Nederlands', soundOn: 'Sound on', soundOff: 'Sound off', help: 'How it works', about: 'About',
+    prev: 'Previous place', next: 'Next place', play: 'Play film', pause: 'Pause film',
+    stopOf: (i, n) => `Place ${i} of ${n}`, start: 'Start', intro: 'Before we set off', brug: 'Bridge', plek: 'Along the way',
+    kijkvraag: 'Look closely', mapHint: 'Tap a number to sail there', dom: 'Dom Tower',
+    forward: 'Ahead to', back: 'Back to', filmNote: 'Sample image · the 1929 film goes here',
+    noText: 'More about this place will follow from Het Utrechts Archief. Have a look at the photos.',
+    photoAria: (i, n) => `View photo ${i} of ${n} large`, sailTo: (c, name) => `Sail to ${c} ${name}`,
+    nowAt: name => `The boat is at ${name}`,
+    attractNow: 'The boat is now at', attractCta: 'Touch the screen', attractCta2: 'and sail along',
+    ob: [
+      ['Welcome aboard!', 'In 1929 a boat with a film camera sailed along the Oudegracht. Sail along and discover what there is to see.'],
+      ['Follow the boat', 'The map and the route under the film show exactly where the boat is now.'],
+      ['Tap and sail', 'Tap a number. The boat sails there by itself: forwards or backwards.'],
+    ],
+    stepOf: i => `Step ${i} of 3`, skip: 'Skip', nextStep: 'Next', go: 'Start the boat trip', langLabel: 'Kies je taal · Choose your language',
+    lbFrom: 'From the archive', lbPhoto: (i, n) => `Photo ${i} of ${n}`, lbCaption: 'The description from the archive goes here: what is in the photo and when was it taken?',
+    lbSource: 'Source: Het Utrechts Archief', lbLink: 'See the real photo on hetutrechtsarchief.nl', close: 'Close', prevPhoto: 'Previous photo', nextPhoto: 'Next photo', photoAlt: 'Archive photo (sample)',
+    aboutTitle: 'About this app', aboutHua: 'About Het Utrechts Archief',
+    aboutHuaText: 'Het Utrechts Archief is the memory of the city and province of Utrecht. We keep documents about the history of Utrecht and make sure these sources are available to everyone.',
+    aboutApp: 'About the boat trip', aboutAppText: 'Made for the exhibition ‘Meet the Oudegracht’ (March 2027), marking 900 years of the Oudegracht. The 1929 film was shot from a moving boat, from the Gaardbrug to the Stadhuisbrug. The photos come from the collection of Het Utrechts Archief.',
+    makers: 'Made by', makersText: '[Team name] · [names], Web Development students, Grafisch Lyceum Utrecht', mapCredit: 'Map: © OpenStreetMap contributors',
+    idleTitle: 'Are you still there?', idleText: s => `Touch the screen anywhere to keep watching. The boat trip restarts in ${s} seconds.`, idleBtn: 'I’m still here',
+    certLabel: 'Sailing certificate · Meet the Oudegracht', certTitle: 'You sailed the Oudegracht!', certText: 'From the Gaardbrug to the city hall, just like the film crew in 1929.',
+    certDone: 'Sailed', certDate: d => `Sailed on ${d}`, again: 'Sail again', choose: 'Pick a place', locale: 'en-GB',
+  },
+};
+
+const SIL = {
+  brug: '<path fill-rule="evenodd" d="M0 50h100v50H0zM22 100a28 27 0 0 1 56 0z"/><path d="M0 43h100v7H0z"/>',
+  huizen: '<path d="M0 100V52l9-11 9 11v-6l10-12 10 12v12l11-14 11 14V44l9-11 9 11v14l8-9 10 9v42z"/>',
+  toren: '<path d="M46 100V34h-3l7-26 7 26h-3v66z"/><path d="M0 100V66l12-10 12 10v-6l10-8 10 8v40zM58 100V62l12-10 12 10v-4l9-8 9 8v42z"/>',
+  boot: '<path d="M8 70h84l-12 16H20z"/><path d="M46 28h4v42h-4z"/><path d="M50 30l24 36H50z"/><path d="M0 92h100v8H0z"/>',
+};
+const photoHTML = (sil, angle) => `<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMax meet" aria-hidden="true">${SIL[sil] || SIL.huizen}</svg>`;
+
+/* ------------------------------------------------------------------ */
+/* State + helpers                                                    */
+/* ------------------------------------------------------------------ */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const stage = $('#stage');
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const state = {
+  lang: 'nl', t: 0, playing: true, mode: 'attract', sound: false, idx: -2, sail: null,
+  lastTouch: performance.now(), idle: null, onboardStep: 0, lb: { stop: 0, img: 0 }, finished: false,
+};
+const IDLE_AFTER = 45000, IDLE_COUNT = 15;
+const L = () => T[state.lang];
+const tx = o => (o ? o[state.lang] || o.nl : '');
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+const stopIndexAt = t => { let i = -1; STOPS.forEach((s, k) => { if (t >= s.t - 0.3) i = k; }); return i; };
+
+/* Fit the 1920×1080 stage to the window */
+const vp = $('.viewport');
+function fit() {
+  const r = vp.getBoundingClientRect();
+  stage.style.setProperty('--s', Math.max(0.05, Math.min(r.width / 1920, r.height / 1080)));
+}
+new ResizeObserver(fit).observe(vp);
+fit();
+
+/* ------------------------------------------------------------------ */
+/* Sound (Web Audio — no music, only sounds)                          */
+/* ------------------------------------------------------------------ */
+const Sound = (() => {
+  let ac, master, waterGain;
+  function init() {
+    if (ac) return;
+    ac = new (window.AudioContext || window.webkitAudioContext)();
+    master = ac.createGain(); master.gain.value = 0.7; master.connect(ac.destination);
+    const len = ac.sampleRate * 3, buf = ac.createBuffer(1, len, ac.sampleRate), d = buf.getChannelData(0);
+    let last = 0;
+    for (let i = 0; i < len; i++) { const w = Math.random() * 2 - 1; last = (last + 0.02 * w) / 1.02; d[i] = last * 3.2; }
+    const src = ac.createBufferSource(); src.buffer = buf; src.loop = true;
+    const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 520;
+    waterGain = ac.createGain(); waterGain.gain.value = 0;
+    const lfo = ac.createOscillator(); lfo.frequency.value = 0.18;
+    const lfoGain = ac.createGain(); lfoGain.gain.value = 0.05;
+    lfo.connect(lfoGain).connect(waterGain.gain);
+    src.connect(lp).connect(waterGain).connect(master);
+    src.start(); lfo.start();
+  }
+  function water(on) {
+    if (!ac) return;
+    waterGain.gain.setTargetAtTime(on ? 0.16 : 0, ac.currentTime, 0.4);
+  }
+  function bell() {
+    if (!ac || !state.sound) return;
+    const now = ac.currentTime;
+    [[784, 0.22], [1568, 0.08], [2350, 0.04]].forEach(([f, v]) => {
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.frequency.value = f; g.gain.setValueAtTime(v, now); g.gain.exponentialRampToValueAtTime(0.0001, now + 2.2);
+      o.connect(g).connect(master); o.start(now); o.stop(now + 2.3);
+    });
+  }
+  function whoosh() {
+    if (!ac || !state.sound) return;
+    const now = ac.currentTime, len = ac.sampleRate * 0.9, buf = ac.createBuffer(1, len, ac.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    const s = ac.createBufferSource(); s.buffer = buf;
+    const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 1.2;
+    bp.frequency.setValueAtTime(300, now); bp.frequency.exponentialRampToValueAtTime(1800, now + 0.8);
+    const g = ac.createGain(); g.gain.setValueAtTime(0.0001, now); g.gain.exponentialRampToValueAtTime(0.25, now + 0.2); g.gain.exponentialRampToValueAtTime(0.0001, now + 0.9);
+    s.connect(bp).connect(g).connect(master); s.start(now);
+  }
+  return {
+    set(on) { if (on) { init(); ac.resume(); } water(on && state.playing); },
+    water, bell, whoosh,
+  };
+})();
+
+/* ------------------------------------------------------------------ */
+/* Film placeholder: a sepia "1929" canal drawn on canvas             */
+/* ------------------------------------------------------------------ */
+const filmCanvas = $('#film'), fctx = filmCanvas.getContext('2d');
+const filmA = $('#filmA'), actx = filmA.getContext('2d');
+const noise = document.createElement('canvas'); noise.width = noise.height = 200;
+{
+  const n = noise.getContext('2d'), img = n.createImageData(200, 200);
+  for (let i = 0; i < img.data.length; i += 4) { const v = Math.random() * 255; img.data[i] = img.data[i + 1] = img.data[i + 2] = v; img.data[i + 3] = Math.random() < 0.5 ? 30 : 0; }
+  n.putImageData(img, 0, 0);
+}
+let grain = null;
+function drawFilm(t, now) {
+  const c = fctx, W = 1120, H = 840, f = W * 0.5, speed = 4, near = 0.6, far = 70;
+  const vx = W / 2 + (reduced ? 0 : Math.sin(now / 1700) * 4), vy = H * 0.42 + (reduced ? 0 : Math.sin(now / 900) * 3);
+  const P = (X, Y, Z) => [vx + f * X / Z, vy + f * Y / Z];
+  const poly = (pts, fill) => { c.beginPath(); c.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) c.lineTo(pts[i][0], pts[i][1]); c.closePath(); c.fillStyle = fill; c.fill(); };
+  let g = c.createLinearGradient(0, 0, 0, vy);
+  g.addColorStop(0, '#dccfb2'); g.addColorStop(1, '#c0b294'); c.fillStyle = g; c.fillRect(0, 0, W, vy + 2);
+  // Dom tower in the distance
+  const dx = vx + 70, dy = vy;
+  c.fillStyle = '#968a70'; c.fillRect(dx - 12, dy - 160, 24, 160); c.fillRect(dx - 17, dy - 105, 34, 7);
+  c.beginPath(); c.moveTo(dx - 12, dy - 160); c.lineTo(dx, dy - 198); c.lineTo(dx + 12, dy - 160); c.fill();
+  // water
+  g = c.createLinearGradient(0, vy, 0, H); g.addColorStop(0, '#8f826b'); g.addColorStop(1, '#4b4135');
+  poly([P(-3, 1, near), P(3, 1, near), P(3, 1, far), P(-3, 1, far)], g);
+  c.strokeStyle = 'rgba(236,226,200,.22)';
+  for (let i = 0; i < 40; i++) {
+    const z = ((i * 1.8 - t * speed) % 72 + 72) % 72 + near; const a = P(-3, 1, z), b = P(3, 1, z);
+    const wob = reduced ? 0 : Math.sin(i * 1.7 + now / 600) * 8 / z;
+    c.lineWidth = Math.max(0.5, 40 / z); c.beginPath(); c.moveTo(a[0], a[1] + wob); c.lineTo(b[0], b[1] - wob); c.stroke();
+  }
+  // facades with houses, windows and wharf-cellar doors
+  for (const side of [-1, 1]) {
+    const X = 3 * side;
+    poly([P(X, 1, near), P(X, -7, near), P(X, -7, far), P(X, 1, far)], side < 0 ? '#5b5041' : '#675b4a');
+    poly([P(X, 1, near), P(X, 0.2, near), P(X, 0.2, far), P(X, 1, far)], side < 0 ? '#786b56' : '#84765f');
+    for (let k = 0; k < 20; k++) {
+      const z0 = ((k * 5 - t * speed) % 100 + 100) % 100 + near;
+      if (z0 > far) continue;
+      const a = P(X, -7, z0), b = P(X, 0.2, z0);
+      c.strokeStyle = 'rgba(40,34,26,.6)'; c.lineWidth = Math.max(1, 24 / z0); c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.stroke();
+      for (const wz of [1.2, 3.2]) for (const wy of [-5.6, -3.6, -1.8]) {
+        const z = z0 + wz; if (z > far) continue;
+        poly([P(X, wy, z), P(X, wy + 1.1, z), P(X, wy + 1.1, z + 0.9), P(X, wy, z + 0.9)], 'rgba(38,32,25,.75)');
+      }
+      const dz = z0 + 2.2;
+      if (dz < far) poly([P(X, 1, dz), P(X, 0.35, dz), P(X, 0.35, dz + 1.2), P(X, 1, dz + 1.2)], 'rgba(30,25,20,.8)');
+    }
+  }
+  // bridges arrive at the moment of their stop
+  const bz = STOPS.filter(s => s.kind === 'brug').map(s => (s.t - t) * speed + 1).filter(z => z > 0.35 && z < far).sort((a, b) => b - a);
+  for (const z of bz) {
+    const tl = P(-3.6, -2.3, z), br = P(3.6, 1, z), cy = P(0, 1, z)[1], rx = f * 2.3 / z, ry = f * 2.1 / z;
+    c.beginPath(); c.rect(tl[0], tl[1], br[0] - tl[0], br[1] - tl[1]);
+    c.moveTo(vx + rx, cy); c.ellipse(vx, cy, rx, ry, 0, 0, Math.PI, true); c.closePath();
+    c.fillStyle = '#3e352a'; c.fill('evenodd');
+    const p2 = P(3.6, -1.9, z); c.fillStyle = '#574b3c'; c.fillRect(tl[0], tl[1], p2[0] - tl[0], p2[1] - tl[1]);
+  }
+  // our own boat's bow
+  poly([[vx - 300, H + 10], [vx + 300, H + 10], [vx + 150, H - 58], [vx - 150, H - 58]], '#2d261e');
+  poly([[vx - 150, H - 58], [vx + 150, H - 58], [vx + 122, H - 66], [vx - 122, H - 66]], '#4b4033');
+  // old-film look
+  g = c.createRadialGradient(W / 2, H / 2, H * 0.35, W / 2, H / 2, H * 0.86);
+  g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(22,15,8,.6)'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+  if (!reduced) {
+    grain = grain || c.createPattern(noise, 'repeat');
+    c.save(); c.translate(Math.random() * 200, Math.random() * 200); c.fillStyle = grain; c.fillRect(-200, -200, W + 200, H + 200); c.restore();
+    c.fillStyle = `rgba(255,244,220,${Math.random() * 0.05})`; c.fillRect(0, 0, W, H);
+    if (Math.random() < 0.12) { const x = Math.random() * W; c.strokeStyle = 'rgba(240,232,210,.35)'; c.lineWidth = 1.2; c.beginPath(); c.moveTo(x, 0); c.lineTo(x + Math.random() * 6 - 3, H); c.stroke(); }
+  }
+  if (state.mode === 'attract') actx.drawImage(filmCanvas, 0, 0, 960, 720);
+}
+
+/* ------------------------------------------------------------------ */
+/* Map (schematic; the real app uses Leaflet + OpenStreetMap)         */
+/* ------------------------------------------------------------------ */
+const map = $('#map');
+const at = p => [600 - 470 * p, 286 - 236 * p];
+const PERP = (() => { const d = [-470, -236], l = Math.hypot(d[0], d[1]); return [-d[1] / l, d[0] / l]; })();
+const off = (pt, k) => [pt[0] + PERP[0] * k, pt[1] + PERP[1] * k];
+const pinPos = s => off(at(s.m[0]), s.m[1] * 52);
+function buildMap() {
+  const A = at(-0.14), B = at(1.14), line = (a, b, w, col, extra = '') => `<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" stroke="${col}" stroke-width="${w}" ${extra}/>`;
+  let s = '';
+  for (const k of [-46, 46]) s += line(off(A, k), off(B, k), 12, 'var(--kaart-straat)');
+  for (const p of [0, 0.52, 0.8, 1]) s += line(off(at(p), -280), off(at(p), 280), 16, 'var(--kaart-straat)');
+  for (const p of [0.26, 0.66]) s += line(off(at(p), 46), off(at(p), 300), 9, 'var(--kaart-straat)');
+  for (const p of [0.12, 0.4]) s += line(off(at(p), -46), off(at(p), -300), 9, 'var(--kaart-straat)');
+  s += line(A, B, 30, 'var(--kaart-water)');
+  s += line(at(-0.14), at(0), 6, 'var(--goud)', 'id="mapSailed"');
+  for (const st of STOPS) if (st.m[1]) s += line(at(st.m[0]), pinPos(st), 2, 'var(--water)');
+  map.innerHTML = `<svg class="base" viewBox="0 0 688 328" width="688" height="328" aria-hidden="true">${s}</svg>`;
+  const dom = document.createElement('div');
+  dom.className = 'map-chip dom'; dom.style.left = '455px'; dom.style.top = '36px';
+  dom.innerHTML = '<i></i><span data-i18n="dom">Domtoren</span>';
+  map.append(dom);
+  STOPS.forEach((st, i) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'mpin ' + st.kind; b.dataset.i = i; b.textContent = st.code;
+    const [x, y] = pinPos(st); b.style.left = x + 'px'; b.style.top = y + 'px';
+    map.append(b);
+  });
+  const boat = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  boat.setAttribute('viewBox', '0 0 64 64'); boat.setAttribute('class', 'mboat'); boat.id = 'mboat';
+  boat.innerHTML = '<circle cx="32" cy="32" r="30" fill="#fff" stroke="#B2910A" stroke-width="4"/><svg x="8" y="12" width="48" height="36" viewBox="0 0 64 48"><use href="#i-boat"/></svg>';
+  map.append(boat);
+  const hint = document.createElement('div');
+  hint.className = 'map-chip'; hint.style.left = '16px'; hint.style.bottom = '16px';
+  hint.innerHTML = '<svg class="ico" style="width:26px;height:26px"><use href="#i-hand"/></svg><span data-i18n="mapHint">Tik op een nummer om erheen te varen</span>';
+  map.append(hint);
+}
+function boatParam(t) {
+  for (let i = 1; i < BOAT_KEYS.length; i++) {
+    const [t0, p0] = BOAT_KEYS[i - 1], [t1, p1] = BOAT_KEYS[i];
+    if (t <= t1) return p0 + (p1 - p0) * clamp((t - t0) / (t1 - t0 || 1), 0, 1);
+  }
+  return BOAT_KEYS[BOAT_KEYS.length - 1][1];
+}
+
+/* ------------------------------------------------------------------ */
+/* Route strip                                                        */
+/* ------------------------------------------------------------------ */
+const strip = $('#strip');
+function buildStrip() {
+  STOPS.forEach((st, i) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'spin ' + st.kind; b.dataset.i = i; b.textContent = st.code;
+    b.style.left = (st.t / DURATION * 100) + '%';
+    strip.append(b);
+  });
+}
+
+/* ------------------------------------------------------------------ */
+/* Attract mosaic                                                     */
+/* ------------------------------------------------------------------ */
+const attract = $('#attract');
+const BLOCKS = [[2, 7, 2, 4], [2, 7, 6, 7], [8, 15, 2, 7], [8, 11, 8, 8], [2, 3, 8, 9]];
+const covered = (c, r) => BLOCKS.some(([c1, c2, r1, r2]) => c >= c1 && c <= c2 && r >= r1 && r <= r2);
+const TILE_COLORS = ['paars', 'paars', 'goud', 'beige', 'beige', 'lavendel', 'lavendel', 'warmgrijs', 'leisteen', 'wit', 'papier'];
+const SILS = Object.keys(SIL);
+function randomTile(el) {
+  el.className = 'mt';
+  el.innerHTML = '';
+  el.style.background = '';
+  if (Math.random() < 0.38) {
+    el.classList.add('ph');
+    el.style.setProperty('--a', (120 + Math.random() * 90) + 'deg');
+    el.innerHTML = photoHTML(SILS[Math.floor(Math.random() * SILS.length)]);
+  } else {
+    el.style.background = `var(--${TILE_COLORS[Math.floor(Math.random() * TILE_COLORS.length)]})`;
+  }
+}
+const decor = [];
+function buildMosaic() {
+  for (let r = 1; r <= 9; r++) for (let c = 1; c <= 16; c++) {
+    if (covered(c, r)) continue;
+    const d = document.createElement('div');
+    d.setAttribute('aria-hidden', 'true');
+    d.style.gridColumn = c; d.style.gridRow = r;
+    randomTile(d);
+    attract.prepend(d);
+    decor.push(d);
+  }
+}
+setInterval(() => {
+  if (state.mode !== 'attract' || reduced || document.hidden) return;
+  const d = decor[Math.floor(Math.random() * decor.length)];
+  d.classList.add('fading');
+  setTimeout(() => { randomTile(d); }, 900);
+}, 1300);
+
+/* ------------------------------------------------------------------ */
+/* Rendering                                                          */
+/* ------------------------------------------------------------------ */
+function applyLang() {
+  const l = L();
+  stage.lang = state.lang;
+  $$('[data-i18n]', stage).forEach(el => { const v = l[el.dataset.i18n]; if (typeof v === 'string') el.textContent = v; });
+  $('#btnLang').setAttribute('aria-label', state.lang === 'nl' ? 'Switch to English' : 'Schakel naar Nederlands');
+  $('#filmBox').setAttribute('aria-label', state.lang === 'nl' ? 'Film uit 1929, opgenomen vanaf een varende boot op de Oudegracht' : '1929 film, shot from a moving boat on the Oudegracht');
+  $$('.spin, .mpin', stage).forEach(b => { const s = STOPS[b.dataset.i]; b.setAttribute('aria-label', l.sailTo(s.code, tx(s.title))); });
+  $$('[data-lang]', stage).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === state.lang)));
+  $('#lbLink').textContent = l.lbLink;
+  renderSound(); renderPlay(); renderStop(true); renderOnboard(); renderStamps();
+  if (!$('#lightbox').hidden) renderLightbox();
+  if (state.idle) renderIdle();
+}
+function renderSound() {
+  const b = $('#btnSound');
+  b.setAttribute('aria-pressed', String(state.sound));
+  $('use', b).setAttribute('href', state.sound ? '#i-sound' : '#i-mute');
+  $('span', b).textContent = state.sound ? L().soundOn : L().soundOff;
+}
+function renderPlay() {
+  $('#playUse').setAttribute('href', state.playing ? '#i-pause' : '#i-play');
+  $('#playLabel').textContent = state.playing ? L().pause : L().play;
+}
+function renderStop(force) {
+  const i = stopIndexAt(state.t);
+  if (i === state.idx && !force) return;
+  const changed = i !== state.idx;
+  state.idx = i;
+  const l = L(), s = STOPS[i];
+  const num = $('#cardNum');
+  if (!s) {
+    num.innerHTML = '<svg viewBox="0 0 64 48" aria-hidden="true"><use href="#i-boat"/></svg>'; num.classList.add('small');
+    $('#cardKind').textContent = l.intro;
+    $('#cardTitle').textContent = tx(INTRO.title);
+    $('#cardCount').textContent = l.start;
+    $('#cardText').innerHTML = `<p>${tx(INTRO.text)}</p>`;
+  } else {
+    num.textContent = s.code; num.classList.remove('small');
+    $('#cardKind').textContent = s.kind === 'brug' ? l.brug : l.plek;
+    $('#cardTitle').textContent = tx(s.title);
+    $('#cardCount').textContent = l.stopOf(i + 1, STOPS.length);
+    $('#cardText').innerHTML = s.text ? `<p>${tx(s.text)}</p>` : `<p class="muted">${l.noText}</p>`;
+  }
+  const ct = $('#cardText');
+  ct.scrollTop = 0;
+  ct.classList.toggle('fade', ct.scrollHeight > ct.clientHeight + 4);
+  // archive tiles: photos first, then colour squares to complete the row
+  const tiles = $('#cardTiles');
+  tiles.innerHTML = '';
+  const imgs = s ? s.imgs : [];
+  const fillers = ['paars', 'beige', 'lavendel', 'goud', 'warmgrijs'];
+  for (let k = 0; k < 5; k++) {
+    if (k < imgs.length) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'tile ph';
+      b.style.setProperty('--a', (130 + k * 17) + 'deg');
+      b.innerHTML = photoHTML(s.sil[k]) + '<span class="zoom" aria-hidden="true"><svg><use href="#i-zoom"/></svg></span>';
+      b.setAttribute('aria-label', l.photoAria(k + 1, imgs.length));
+      b.addEventListener('click', () => openLightbox(i, k));
+      tiles.append(b);
+    } else {
+      const d = document.createElement('div');
+      d.className = 'tile'; d.setAttribute('aria-hidden', 'true');
+      d.style.background = `var(--${fillers[(k + (i + 2)) % fillers.length]})`;
+      tiles.append(d);
+    }
+  }
+  // markers
+  $$('.spin, .mpin', stage).forEach(b => b.classList.toggle('on', Number(b.dataset.i) === i));
+  // attract chip
+  const as = s || STOPS[0];
+  $('#aNum').textContent = as.code;
+  $('#aTitle').textContent = tx(as.title);
+  if (force && !$('#bubble').classList.contains('out')) { if (s) $('#bubbleText').textContent = tx(s.q); else closeBubble(); }
+  if (changed && s && state.mode === 'main' && !state.sail) {
+    $('#live').textContent = l.nowAt(tx(s.title));
+    showBubble(s);
+    Sound.bell();
+  }
+}
+let bubbleTimer;
+function showBubble(s) {
+  clearTimeout(bubbleTimer);
+  $('#bubbleText').textContent = tx(s.q);
+  $('#bubble').classList.remove('out');
+  bubbleTimer = setTimeout(() => $('#bubble').classList.add('out'), 9000);
+}
+function renderTime() {
+  const t = state.t, pct = t / DURATION * 100;
+  $('#sailed').style.width = pct + '%';
+  $('#sboat').style.left = pct + '%';
+  $('#tNow').textContent = fmt(t);
+  strip.setAttribute('aria-valuenow', Math.round(t));
+  strip.setAttribute('aria-valuetext', fmt(t));
+  const p = boatParam(t), [x, y] = at(p);
+  const mb = $('#mboat'); mb.style.left = x + 'px'; mb.style.top = y + 'px';
+  const ms = $('#mapSailed'); ms.setAttribute('x2', x.toFixed(1)); ms.setAttribute('y2', y.toFixed(1));
+}
+
+/* ------------------------------------------------------------------ */
+/* Sailing (tap a stop → fast forward / rewind)                       */
+/* ------------------------------------------------------------------ */
+function sailTo(target, label) {
+  const delta = target - state.t;
+  closeBubble();
+  if (Math.abs(delta) < 0.2) { state.playing = false; renderPlay(); renderStop(true); return; }
+  if (reduced) { state.t = target; state.playing = false; renderPlay(); afterSail(); return; }
+  state.sail = { from: state.t, target, start: performance.now(), dur: clamp(Math.abs(delta) / 30, 0.8, 2.4) * 1000 };
+  $('#toastArrows').textContent = delta > 0 ? '▶▶' : '◀◀';
+  $('#toastText').textContent = `${delta > 0 ? L().forward : L().back} ${label}`;
+  $('#toast').hidden = false;
+  Sound.whoosh();
+}
+function afterSail() {
+  $('#toast').hidden = true;
+  state.idx = -2;
+  renderStop(true);
+}
+function closeBubble() { clearTimeout(bubbleTimer); $('#bubble').classList.add('out'); }
+function sailToStop(i) {
+  if (i < 0) return sailTo(0, tx(INTRO.title));
+  i = clamp(i, 0, STOPS.length - 1);
+  sailTo(STOPS[i].t, `${STOPS[i].code} ${tx(STOPS[i].title)}`);
+}
+
+/* ------------------------------------------------------------------ */
+/* Main loop                                                          */
+/* ------------------------------------------------------------------ */
+let last = performance.now(), lastFilm = 0;
+function loop(now) {
+  const dt = Math.min(0.1, (now - last) / 1000); last = now;
+  if (state.sail) {
+    const s = state.sail, p = clamp((now - s.start) / s.dur, 0, 1), e = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+    state.t = s.from + (s.target - s.from) * e;
+    if (p >= 1) { state.t = s.target; state.sail = null; state.playing = false; renderPlay(); Sound.water(false); afterSail(); }
+  } else if (state.playing) {
+    state.t += dt;
+    if (state.t >= DURATION) {
+      if (state.mode === 'attract') { state.t = 0; }
+      else { state.t = DURATION; state.playing = false; renderPlay(); Sound.water(false); showFinish(); }
+    }
+  }
+  if (!state.sail) renderStop(false);
+  renderTime();
+  if (now - lastFilm > 40) { drawFilm(state.t, now); lastFilm = now; }
+  // idle handling (main mode only)
+  if (state.mode === 'main' && !state.idle && now - state.lastTouch > IDLE_AFTER) showIdle();
+  if (state.idle) {
+    const left = Math.max(0, IDLE_COUNT - (now - state.idle) / 1000);
+    $('#idleBar').style.width = (left / IDLE_COUNT * 100) + '%';
+    const secs = Math.ceil(left);
+    if (secs !== state.idleSecs) { state.idleSecs = secs; renderIdle(); }
+    if (left <= 0) toAttract();
+  }
+  requestAnimationFrame(loop);
+}
+
+/* ------------------------------------------------------------------ */
+/* Modes and overlays                                                 */
+/* ------------------------------------------------------------------ */
+let returnFocus = null;
+const OVERLAYS = ['onboard', 'lightbox', 'about', 'finish'];
+function closeOverlays() { OVERLAYS.forEach(id => { $('#' + id).hidden = true; }); }
+function openOverlay(id, focusSel) {
+  returnFocus = document.activeElement;
+  $('#' + id).hidden = false;
+  const f = focusSel ? $(focusSel) : $('#' + id).querySelector('button');
+  if (f) f.focus({ preventScroll: true });
+}
+function closeOverlay(id) {
+  $('#' + id).hidden = true;
+  if (returnFocus && document.contains(returnFocus) && returnFocus.offsetParent !== null) returnFocus.focus({ preventScroll: true });
+}
+function enterMain() {
+  if (state.mode === 'main') return;
+  state.mode = 'main';
+  $('#attract').hidden = true;
+  state.lastTouch = performance.now();
+}
+function toAttract() {
+  hideIdle(); closeOverlays(); closeBubble();
+  state.mode = 'attract'; state.lang = 'nl'; state.sound = false; Sound.set(false);
+  state.t = 0; state.playing = true; state.sail = null; state.idx = -2; state.finished = false;
+  $('#toast').hidden = true;
+  $('#attract').hidden = false;
+  applyLang();
+  setProto('attract');
+}
+function openOnboard(step = 0) { state.onboardStep = step; renderOnboard(); openOverlay('onboard', '#obNext'); }
+const OB_ART = [
+  `<svg viewBox="0 0 460 460"><rect x="40" y="90" width="380" height="280" fill="#CEC396"/><rect x="40" y="90" width="380" height="24" fill="#010044"/><rect x="40" y="346" width="380" height="24" fill="#010044"/>${[0,1,2,3,4,5,6,7,8,9].map(i => `<rect x="${52 + i * 38}" y="97" width="18" height="10" fill="#CEC396"/><rect x="${52 + i * 38}" y="353" width="18" height="10" fill="#CEC396"/>`).join('')}<path d="M40 300h380v46H40z" fill="#9D968D"/><path fill-rule="evenodd" d="M70 210h320v90H70zM150 300a80 70 0 0 1 160 0z" fill="#636275"/><path d="M175 300h110l-14 22h-82z" fill="#B2910A"/><rect x="214" y="282" width="26" height="18" fill="#010044"/><text x="230" y="80" text-anchor="middle" font-family="Archivo, Arial" font-style="italic" font-weight="800" font-size="44" fill="#B2910A">1929</text></svg>`,
+  `<svg viewBox="0 0 460 460"><rect x="30" y="30" width="400" height="400" fill="#1F1E6E"/><path d="M40 400 420 70" stroke="#4B58A2" stroke-width="54"/><path d="M40 400 230 235" stroke="#B2910A" stroke-width="10"/><rect x="72" y="342" width="54" height="54" fill="#fff" stroke="#010044" stroke-width="5"/><rect x="300" y="128" width="54" height="54" fill="#fff" stroke="#010044" stroke-width="5"/><circle cx="230" cy="235" r="44" fill="#fff" stroke="#B2910A" stroke-width="7"/><svg x="196" y="210" width="68" height="51" viewBox="0 0 64 48"><use href="#i-boat"/></svg></svg>`,
+  `<svg viewBox="0 0 460 460"><rect x="120" y="60" width="170" height="170" fill="#B2910A"/><text x="205" y="182" text-anchor="middle" font-family="Archivo, Arial" font-weight="800" font-size="110" fill="#010044">2</text><path d="M330 110h70M330 150h90M330 190h60" stroke="#B2910A" stroke-width="10"/><g transform="translate(150 170) scale(10)" fill="none" stroke="#fff" stroke-width="1.3"><path d="M9.5 12V5.8a1.6 1.6 0 0 1 3.2 0v5l4 .8a2 2 0 0 1 1.6 2.2l-.6 4.4a2 2 0 0 1-2 1.8h-4.4a2 2 0 0 1-1.6-.8l-3.3-4.3a1.4 1.4 0 0 1 2-2l1.1 1.1"/></g></svg>`,
+];
+function renderOnboard() {
+  const l = L(), k = state.onboardStep;
+  $('#obArt').innerHTML = OB_ART[k];
+  $('#obCount').textContent = l.stepOf(k + 1);
+  $$('#obDots i').forEach((d, n) => d.classList.toggle('on', n === k));
+  $('#obTitle').textContent = l.ob[k][0];
+  $('#obText').textContent = l.ob[k][1];
+  $('#obLang').hidden = k !== 0;
+  $('#obSkip').hidden = k === 2;
+  $('#obNextLabel').textContent = k === 2 ? l.go : l.nextStep;
+}
+function openLightbox(stopIdx, img) { state.lb = { stop: stopIdx, img }; renderLightbox(); openOverlay('lightbox', '#lbClose'); }
+function renderLightbox() {
+  const l = L(), s = STOPS[state.lb.stop], n = s.imgs.length, k = state.lb.img;
+  $('#lbKicker').textContent = `${l.lbFrom} · ${s.code} ${tx(s.title)}`;
+  $('#lbTitle').textContent = l.lbPhoto(k + 1, n);
+  $('#lbCaption').textContent = l.lbCaption;
+  const ph = $('#lbPhoto');
+  ph.style.setProperty('--a', (130 + k * 17) + 'deg');
+  ph.innerHTML = photoHTML(s.sil[k]) + `<span>${l.photoAlt}</span>`;
+  ph.setAttribute('role', 'img'); ph.setAttribute('aria-label', l.photoAlt);
+  $('#lbLink').href = 'https://hetutrechtsarchief.nl/beeld/' + s.imgs[k];
+  $('#lbId').textContent = 'beeld/' + s.imgs[k];
+  const th = $('#lbThumbs'); th.innerHTML = '';
+  s.imgs.forEach((id, j) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'ph'; b.style.setProperty('--a', (130 + j * 17) + 'deg');
+    b.innerHTML = photoHTML(s.sil[j]);
+    b.setAttribute('aria-label', l.lbPhoto(j + 1, n));
+    b.setAttribute('aria-current', String(j === k));
+    b.addEventListener('click', () => { state.lb.img = j; renderLightbox(); });
+    th.append(b);
+  });
+  $('#lbPrev').hidden = n < 2; $('#lbNext').hidden = n < 2;
+}
+function showIdle() {
+  state.idle = performance.now(); state.idleSecs = null;
+  $('#idle').hidden = false; renderIdle();
+  $('#idleBtn').focus({ preventScroll: true });
+}
+function renderIdle() {
+  const s = state.idleSecs ?? IDLE_COUNT;
+  $('#idleCount').textContent = s;
+  $('#idleText').textContent = L().idleText(s);
+}
+function hideIdle() { state.idle = null; $('#idle').hidden = true; }
+function showFinish() { state.finished = true; renderStamps(); openOverlay('finish', '#btnAgain'); }
+function renderStamps() {
+  const l = L();
+  $('#stamps').innerHTML = STOPS.filter(s => s.kind === 'brug').map(s =>
+    `<div class="stamp"><div class="num" aria-hidden="true">${s.code}</div><strong>${tx(s.title)}</strong><span><svg class="ico" style="width:22px;height:22px"><use href="#i-check"/></svg>${l.certDone}</span></div>`).join('');
+  $('#certDate').textContent = l.certDate(new Intl.DateTimeFormat(l.locale, { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date()));
+}
+
+/* ------------------------------------------------------------------ */
+/* Events                                                             */
+/* ------------------------------------------------------------------ */
+stage.addEventListener('pointerdown', () => { state.lastTouch = performance.now(); if (state.idle) hideIdle(); }, true);
+stage.addEventListener('keydown', () => { state.lastTouch = performance.now(); if (state.idle) hideIdle(); }, true);
+attract.addEventListener('click', () => { enterMain(); openOnboard(0); setProto('start'); });
+
+$('#btnLang').addEventListener('click', () => { state.lang = state.lang === 'nl' ? 'en' : 'nl'; applyLang(); });
+$$('[data-lang]').forEach(b => b.addEventListener('click', () => { state.lang = b.dataset.lang; applyLang(); }));
+$('#btnSound').addEventListener('click', () => { state.sound = !state.sound; Sound.set(state.sound); renderSound(); });
+$('#btnHelp').addEventListener('click', () => openOnboard(0));
+$('#btnAbout').addEventListener('click', () => openOverlay('about', '#aboutClose'));
+$('#aboutClose').addEventListener('click', () => closeOverlay('about'));
+$('#aboutScrim').addEventListener('click', () => closeOverlay('about'));
+
+$('#btnPlay').addEventListener('click', () => {
+  if (state.sail) return;
+  if (state.t >= DURATION) { state.t = 0; state.idx = -2; }
+  state.playing = !state.playing; renderPlay();
+  Sound.water(state.sound && state.playing);
+});
+$('#btnNext').addEventListener('click', () => sailToStop(stopIndexAt(state.t) + 1));
+$('#btnPrev').addEventListener('click', () => {
+  const i = stopIndexAt(state.t);
+  sailToStop(i >= 0 && state.t - STOPS[i].t > 2 ? i : i - 1);
+});
+stage.addEventListener('click', e => {
+  const b = e.target.closest('.spin, .mpin');
+  if (b) sailToStop(Number(b.dataset.i));
+});
+
+// Scrub on the route strip
+let scrub = null;
+const tFromX = x => { const r = strip.getBoundingClientRect(); return clamp((x - r.left) / r.width, 0, 1) * DURATION; };
+strip.addEventListener('pointerdown', e => {
+  if (e.target.closest('.spin') || state.sail) return;
+  scrub = { wasPlaying: state.playing };
+  strip.setPointerCapture(e.pointerId);
+  state.playing = false; closeBubble();
+  state.t = tFromX(e.clientX);
+});
+strip.addEventListener('pointermove', e => { if (scrub) state.t = tFromX(e.clientX); });
+const endScrub = () => { if (!scrub) return; state.playing = scrub.wasPlaying; scrub = null; renderPlay(); };
+strip.addEventListener('pointerup', endScrub);
+strip.addEventListener('pointercancel', endScrub);
+strip.addEventListener('keydown', e => {
+  const step = { ArrowRight: 5, ArrowLeft: -5, ArrowUp: 5, ArrowDown: -5 }[e.key];
+  if (step) { e.preventDefault(); state.t = clamp(state.t + step, 0, DURATION); }
+  if (e.key === 'Home') { e.preventDefault(); state.t = 0; }
+  if (e.key === 'End') { e.preventDefault(); state.t = DURATION - 0.5; }
+  if (e.key === 'PageUp') { e.preventDefault(); $('#btnNext').click(); }
+  if (e.key === 'PageDown') { e.preventDefault(); $('#btnPrev').click(); }
+});
+
+// Onboarding
+$('#obNext').addEventListener('click', () => {
+  if (state.onboardStep < 2) { state.onboardStep++; renderOnboard(); $('#obNext').focus({ preventScroll: true }); }
+  else { closeOverlay('onboard'); state.playing = true; renderPlay(); setProto('main'); }
+});
+$('#obSkip').addEventListener('click', () => { closeOverlay('onboard'); state.playing = true; renderPlay(); setProto('main'); });
+
+// Lightbox
+$('#lbClose').addEventListener('click', () => closeOverlay('lightbox'));
+$('#lbPrev').addEventListener('click', () => { const n = STOPS[state.lb.stop].imgs.length; state.lb.img = (state.lb.img - 1 + n) % n; renderLightbox(); });
+$('#lbNext').addEventListener('click', () => { const n = STOPS[state.lb.stop].imgs.length; state.lb.img = (state.lb.img + 1) % n; renderLightbox(); });
+
+// Idle + finish
+$('#idleBtn').addEventListener('click', hideIdle);
+$('#btnAgain').addEventListener('click', () => { closeOverlay('finish'); state.t = 0; state.idx = -2; state.playing = true; renderPlay(); setProto('main'); });
+$('#btnChoose').addEventListener('click', () => { closeOverlay('finish'); state.playing = false; renderPlay(); $('.mpin').focus({ preventScroll: true }); setProto('main'); });
+
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  if (state.idle) return hideIdle();
+  const open = OVERLAYS.find(id => !$('#' + id).hidden);
+  if (open === 'onboard') $('#obSkip').click();
+  else if (open) closeOverlay(open);
+});
+
+/* ------------------------------------------------------------------ */
+/* Prototype navigation (outside the digiboard)                       */
+/* ------------------------------------------------------------------ */
+function setProto(name) { $$('.proto [data-go]').forEach(b => b.setAttribute('aria-current', String(b.dataset.go === name))); }
+const GO = {
+  attract: () => toAttract(),
+  start: () => { hideIdle(); closeOverlays(); enterMain(); openOnboard(0); },
+  main: () => { hideIdle(); closeOverlays(); enterMain(); state.playing = true; renderPlay(); },
+  photo: () => { hideIdle(); closeOverlays(); enterMain(); const i = STOPS.findIndex(s => s.code === '2'); state.t = STOPS[i].t + 1; state.playing = false; renderPlay(); state.idx = -2; renderStop(true); openLightbox(i, 1); },
+  about: () => { hideIdle(); closeOverlays(); enterMain(); openOverlay('about', '#aboutClose'); },
+  idle: () => { closeOverlays(); enterMain(); showIdle(); },
+  finish: () => { hideIdle(); closeOverlays(); enterMain(); state.t = DURATION; state.playing = false; renderPlay(); showFinish(); },
+};
+$$('.proto [data-go]').forEach(b => b.addEventListener('click', () => {
+  if (b.dataset.go !== 'finish' && state.t >= DURATION - 0.5) { state.t = 0; state.idx = -2; }
+  closeBubble();
+  GO[b.dataset.go](); setProto(b.dataset.go);
+}));
+
+/* ------------------------------------------------------------------ */
+buildMap(); buildStrip(); buildMosaic();
+applyLang();
+setProto('attract');
+requestAnimationFrame(loop);
+})();
+</script>

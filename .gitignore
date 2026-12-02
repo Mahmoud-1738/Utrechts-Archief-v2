@@ -1,0 +1,15 @@
+# Lokale instellingen en wachtwoorden
+src/config.local.php
+.env
+
+# Sessies en halve uploads (blijven op de computer van het museum)
+src/data/sessions/
+src/public/media/uploads/.part-*
+
+# Testen
+src/tests/output/
+src/tests/e2e/node_modules/
+
+*.log
+.DS_Store
+Thumbs.db

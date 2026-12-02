@@ -1,0 +1,4 @@
+# Deze map is niet voor de browser: hier staan de database-installatie en hulpscripts.
+<IfModule mod_authz_core.c>
+    Require all denied
+</IfModule>

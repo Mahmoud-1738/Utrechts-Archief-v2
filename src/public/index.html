@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Ontmoet de Oudegracht – Het Utrechts Archief</title>
+  <meta name="description" content="Vaar mee over de Oudegracht van 1929. Interactieve film met kaart en beelden uit Het Utrechts Archief.">
+  <link rel="stylesheet" href="vendor/archivo/400.css">
+  <link rel="stylesheet" href="vendor/archivo/600.css">
+  <link rel="stylesheet" href="vendor/archivo/700.css">
+  <link rel="stylesheet" href="vendor/archivo/700-italic.css">
+  <link rel="stylesheet" href="vendor/archivo/800.css">
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <!-- Iconen (één keer gedefinieerd, overal hergebruikt) -->
+  <svg width="0" height="0" class="sr-only" aria-hidden="true" focusable="false">
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z" fill="currentColor"/></symbol>
+    <symbol id="i-prev" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.4"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.4 2.5 3.6 5.5 3.6 9s-1.2 6.5-3.6 9c-2.4-2.5-3.6-5.5-3.6-9S9.6 5.5 12 3z"/></g></symbol>
+    <symbol id="i-sound" viewBox="0 0 24 24"><path d="M3.5 9v6h4l5.5 4.5v-15L7.5 9z" fill="currentColor"/><path d="M16 9a4.2 4.2 0 0 1 0 6M18.6 6.4a8 8 0 0 1 0 11.2" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+    <symbol id="i-mute" viewBox="0 0 24 24"><path d="M3.5 9v6h4l5.5 4.5v-15L7.5 9z" fill="currentColor"/><path d="M16 9l5 6M21 9l-5 6" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+    <symbol id="i-help" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.4 2.3c-.6.3-.9.8-.9 1.4V14M12 16.5V18"/></g></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 10.5v7M12 6.5v1.5"/></g></symbol>
+    <symbol id="i-hand" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9.5 12V5.8a1.6 1.6 0 0 1 3.2 0v5l4 .8a2 2 0 0 1 1.6 2.2l-.6 4.4a2 2 0 0 1-2 1.8h-4.4a2 2 0 0 1-1.6-.8l-3.3-4.3a1.4 1.4 0 0 1 2-2l1.1 1.1"/><path d="M6.6 6.5a4.8 4.8 0 0 1 8.8-1.4"/></g></symbol>
+    <symbol id="i-film" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><rect x="2.5" y="6" width="13" height="12"/><path d="M15.5 10.5l6-3.5v10l-6-3.5z"/></g></symbol>
+    <symbol id="i-map" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6.5l6-2.5 6 2.5 6-2.5v13.5l-6 2.5-6-2.5-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></g></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6"/></symbol>
+    <symbol id="i-redo" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 3.5v5h5"/></g></symbol>
+    <symbol id="i-boat" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="#fff" stroke="#010044" stroke-width="3"/><path d="M14 36h36l-5 9H19z" fill="#B2910A" stroke="#010044" stroke-width="2.5" stroke-linejoin="round"/><rect x="24" y="27" width="14" height="9" fill="#010044"/><path d="M31 27V16l9 5-9 3" fill="#B2910A" stroke="#010044" stroke-width="2" stroke-linejoin="round"/></symbol>
+  </svg>
+
+  <div class="viewport" id="viewport">
+    <div class="stage mode-attract" id="stage">
+      <p class="sr-only" id="live" aria-live="polite"></p>
+
+      <!-- ============ Kopbalk ============ -->
+      <header class="topbar">
+        <div class="brand">
+          <div class="logo logo--white" role="img" aria-label="Het Utrechts Archief">
+            <span>HET <i>//////////</i></span><span>UTRECHTS</span><span>ARCHIEF <i>//</i></span><span><i>////////////////</i></span><span><i>////////////////</i></span>
+          </div>
+          <span class="brand-divider" aria-hidden="true"></span>
+          <div class="brand-title">
+            <p class="brand-name" data-i18n="appTitle">Ontmoet de Oudegracht</p>
+            <p class="brand-sub" data-i18n="appSubtitle">Vaar mee door 1929 · 900 jaar Oudegracht</p>
+          </div>
+        </div>
+        <nav class="top-actions" aria-label="Instellingen">
+          <button type="button" class="btn btn--outline-white" id="btnLang"><svg class="icon"><use href="#i-globe"/></svg><span data-i18n="otherLanguage">English</span></button>
+          <button type="button" class="btn btn--outline-white" id="btnSound" aria-pressed="false"><svg class="icon"><use href="#i-mute"/></svg><span>Geluid uit</span></button>
+          <button type="button" class="btn btn--outline-white" id="btnHelp"><svg class="icon"><use href="#i-help"/></svg><span data-i18n="help">Uitleg</span></button>
+          <button type="button" class="btn btn--outline-white" id="btnAbout"><svg class="icon"><use href="#i-info"/></svg><span data-i18n="about">Over</span></button>
+        </nav>
+      </header>
+
+      <!-- ============ Inhoud ============ -->
+      <main class="layout">
+        <section class="left" aria-label="Film en bediening">
+          <div class="film" id="film">
+            <video id="video" muted playsinline preload="auto" disablepictureinpicture></video>
+            <div class="film-year" aria-hidden="true">1929</div>
+            <p class="film-note" id="placeholderNote" hidden data-i18n="placeholderNote">Voorbeeldbeeld · hier komt de film uit 1929</p>
+            <div class="kijkvraag is-hidden" id="kijkvraag" aria-hidden="true">
+              <span class="kijkvraag-q" aria-hidden="true">?</span>
+              <div>
+                <p class="kijkvraag-label" data-i18n="lookQuestion">Kijkvraag</p>
+                <p class="kijkvraag-text" id="kijkvraagText"></p>
+              </div>
+            </div>
+            <div class="sail-toast" id="sailToast" hidden><span class="sail-arrows" id="sailArrows" aria-hidden="true">▶▶</span><span id="sailText"></span></div>
+
+            <!-- Wachtscherm (attractiemodus) -->
+            <div class="attract" id="attract">
+              <div class="attract-now" aria-hidden="true">
+                <span class="attract-num" id="attractNum">1</span>
+                <span class="attract-now-text"><span class="attract-now-label" data-i18n="boatIsAt">De boot vaart nu bij</span><span class="attract-now-title" id="attractNowTitle"></span></span>
+              </div>
+              <div class="attract-band">
+                <div class="attract-titles">
+                  <p class="slashes" aria-hidden="true">/ / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / / /</p>
+                  <h1 class="attract-title" data-i18n="appTitle">Ontmoet de Oudegracht</h1>
+                  <p class="attract-sub" data-i18n="appSubtitle">Vaar mee door 1929 · 900 jaar Oudegracht</p>
+                </div>
+                <button type="button" class="attract-cta" id="attractCta">
+                  <span class="attract-hand" aria-hidden="true"><svg><use href="#i-hand"/></svg></span>
+                  <span class="attract-cta-text"><strong data-i18n="ctaTitle">Tik op het scherm</strong><span data-i18n="ctaText">en vaar zelf mee</span><em>Touch the screen to start</em></span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="controls">
+            <div class="timeline-row">
+              <span class="time time--now" id="timeNow">0:00</span>
+              <div class="track-wrap">
+                <div class="track" id="track" role="slider" tabindex="0" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0" aria-label="Plek in de film">
+                  <div class="track-bar"></div>
+                  <div class="track-fill" id="trackFill"></div>
+                  <div class="track-head" id="trackHead"></div>
+                </div>
+                <div class="track-stops" id="trackStops"></div>
+              </div>
+              <span class="time time--total" id="timeTotal">0:00</span>
+            </div>
+            <div class="button-row">
+              <button type="button" class="btn btn--secondary" id="btnPrev"><svg class="icon"><use href="#i-prev"/></svg><span data-i18n="prev">Vorige plek</span></button>
+              <button type="button" class="btn-play" id="btnPlay"><svg class="icon"><use href="#i-pause" id="playIcon"/></svg><span class="sr-only" id="playLabel">Film pauzeren</span></button>
+              <button type="button" class="btn btn--secondary" id="btnNext"><span data-i18n="next">Volgende plek</span><svg class="icon"><use href="#i-next"/></svg></button>
+            </div>
+          </div>
+        </section>
+
+        <aside class="side">
+          <section class="map-panel" id="mapPanel" aria-label="Kaart van de route">
+            <div class="map" id="map"></div>
+            <p class="map-hint"><svg class="icon"><use href="#i-hand"/></svg><span data-i18n="mapHint">Tik op een nummer om erheen te varen</span></p>
+          </section>
+
+          <section class="info" id="info" aria-labelledby="infoTitle">
+            <div class="info-head">
+              <span class="info-badge" id="infoBadge" aria-hidden="true">1</span>
+              <div class="info-titles">
+                <p class="info-label" id="infoLabel">Brug</p>
+                <h2 class="info-title" id="infoTitle">…</h2>
+              </div>
+            </div>
+            <div class="info-text" id="infoText" tabindex="0"></div>
+            <div class="info-thumbs" id="infoThumbs"></div>
+          </section>
+        </aside>
+      </main>
+
+      <!-- ============ Pop-up: start-uitleg ============ -->
+      <div class="layer" id="dlgStart" hidden>
+        <div class="dialog dialog--start" role="dialog" aria-modal="true" aria-labelledby="startTitle">
+          <div class="dialog-top">
+            <p class="label" data-i18n="welcome">Welkom aan boord!</p>
+            <button type="button" class="btn btn--secondary" data-close><svg class="icon"><use href="#i-close"/></svg><span data-i18n="close">Sluiten</span></button>
+          </div>
+          <h2 class="dialog-title" id="startTitle" data-i18n="startTitle">Vaar mee over de Oudegracht van 1929</h2>
+          <p class="dialog-lead" data-i18n="startLead">Bijna honderd jaar geleden voer er een boot met een filmcamera over de Oudegracht. Vaar mee en ontdek wat er onderweg te zien is.</p>
+          <ol class="steps">
+            <li class="step"><div class="step-head"><span class="step-num">1</span><span class="step-icon"><svg class="icon"><use href="#i-film"/></svg></span></div><h3 data-i18n="step1Title">Kijk de film</h3><p data-i18n="step1Text">Deze film is in 1929 opgenomen vanaf een varende boot.</p></li>
+            <li class="step"><div class="step-head"><span class="step-num">2</span><span class="step-icon"><svg class="icon"><use href="#i-map"/></svg></span></div><h3 data-i18n="step2Title">Volg de boot</h3><p data-i18n="step2Text">Op de kaart zie je precies waar de boot nu vaart.</p></li>
+            <li class="step"><div class="step-head"><span class="step-num">3</span><span class="step-icon"><svg class="icon"><use href="#i-hand"/></svg></span></div><h3 data-i18n="step3Title">Tik op een nummer</h3><p data-i18n="step3Text">Tik op een punt op de kaart of de tijdlijn. De boot vaart erheen.</p></li>
+          </ol>
+          <div class="start-foot">
+            <div class="lang-choice">
+              <p class="label" id="langLabel">Taal / Language</p>
+              <div class="segmented" role="group" aria-labelledby="langLabel">
+                <button type="button" class="segment" data-lang="nl" aria-pressed="true"><svg class="icon"><use href="#i-check"/></svg>Nederlands</button>
+                <button type="button" class="segment" data-lang="en" aria-pressed="false"><svg class="icon"><use href="#i-check"/></svg>English</button>
+              </div>
+            </div>
+            <button type="button" class="btn btn--primary" id="startGo"><span data-i18n="startGo">Start de vaartocht</span><svg class="icon"><use href="#i-arrow"/></svg></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============ Pop-up: afbeelding vergroot ============ -->
+      <div class="layer layer--photo" id="dlgPhoto" hidden>
+        <div class="photo" role="dialog" aria-modal="true" aria-labelledby="photoCounter">
+          <div class="photo-top">
+            <div>
+              <p class="photo-kicker" id="photoKicker"></p>
+              <h2 class="photo-counter" id="photoCounter"></h2>
+            </div>
+            <button type="button" class="btn btn--outline-white" data-close><svg class="icon"><use href="#i-close"/></svg><span data-i18n="close">Sluiten</span></button>
+          </div>
+          <div class="photo-stage" id="photoStage">
+            <button type="button" class="btn btn--outline-white photo-nav" id="photoPrev"><svg class="icon"><use href="#i-prev"/></svg><span data-i18n="prevPhoto">Vorige foto</span></button>
+            <img id="photoImg" alt="">
+            <button type="button" class="btn btn--outline-white photo-nav" id="photoNext"><span data-i18n="nextPhoto">Volgende foto</span><svg class="icon"><use href="#i-next"/></svg></button>
+          </div>
+          <div class="photo-bottom">
+            <div>
+              <p class="photo-caption" id="photoCaption"></p>
+              <p class="photo-credit" id="photoCredit"></p>
+            </div>
+            <div class="photo-dots" id="photoDots" aria-hidden="true"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============ Pop-up: over deze toepassing ============ -->
+      <div class="layer" id="dlgAbout" hidden>
+        <div class="dialog dialog--about" role="dialog" aria-modal="true" aria-labelledby="aboutTitle">
+          <div class="dialog-top">
+            <div class="logo" role="img" aria-label="Het Utrechts Archief">
+              <span>HET <i>//////////</i></span><span>UTRECHTS</span><span>ARCHIEF <i>//</i></span><span><i>////////////////</i></span><span><i>////////////////</i></span>
+            </div>
+            <button type="button" class="btn btn--secondary" data-close><svg class="icon"><use href="#i-close"/></svg><span data-i18n="close">Sluiten</span></button>
+          </div>
+          <h2 class="sr-only" id="aboutTitle" data-i18n="aboutTitle">Over deze toepassing</h2>
+          <div class="about-cols">
+            <div class="about-col">
+              <h3 data-i18n="aboutHuaTitle">Over Het Utrechts Archief</h3>
+              <p data-i18n="aboutHuaText">Het Utrechts Archief is hét geheugen van de stad en provincie Utrecht. Wij bewaren documenten over de geschiedenis van Utrecht en we zorgen ervoor dat deze bronnen voor iedereen beschikbaar zijn.</p>
+              <div class="about-address"><strong>Het Utrechts Archief</strong><span>Hamburgerstraat 28, Utrecht</span><span>hetutrechtsarchief.nl</span></div>
+            </div>
+            <div class="about-col">
+              <h3 data-i18n="aboutAppTitle">Over deze toepassing</h3>
+              <p data-i18n="aboutAppText">Gemaakt voor de tentoonstelling ‘Ontmoet de Oudegracht’ (maart 2027), ter gelegenheid van 900 jaar Oudegracht. De film uit 1929 is opgenomen vanaf een varende boot, van de Gaardbrug tot de Stadhuisbrug. De beelden komen uit de collectie van Het Utrechts Archief.</p>
+              <p class="label" data-i18n="madeBy">Gemaakt door</p>
+              <p id="aboutMakers"></p>
+              <p class="about-small" id="aboutMap"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============ Pop-up: ben je er nog? ============ -->
+      <div class="layer" id="dlgIdle" hidden>
+        <div class="dialog dialog--idle" role="alertdialog" aria-modal="true" aria-labelledby="idleTitle" aria-describedby="idleText">
+          <div class="idle-ring" aria-hidden="true">
+            <svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="88" class="ring-track"/><circle cx="100" cy="100" r="88" class="ring-left" id="idleRing"/></svg>
+            <span class="idle-count"><b id="idleCount">20</b><span data-i18n="seconds">seconden</span></span>
+          </div>
+          <div class="idle-body">
+            <h2 class="dialog-title" id="idleTitle" data-i18n="idleTitle">Ben je er nog?</h2>
+            <p class="dialog-lead" id="idleText"></p>
+            <div class="btn-row">
+              <button type="button" class="btn btn--primary" id="idleStay"><svg class="icon"><use href="#i-check"/></svg><span data-i18n="idleStay">Ja, ik kijk nog</span></button>
+              <button type="button" class="btn btn--secondary" id="idleRestart"><svg class="icon"><use href="#i-redo"/></svg><span data-i18n="idleRestart">Opnieuw beginnen</span></button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============ Pop-up: einde van de vaartocht ============ -->
+      <div class="layer" id="dlgEnd" hidden>
+        <div class="dialog dialog--end" role="dialog" aria-modal="true" aria-labelledby="endTitle">
+          <div class="end-head">
+            <span class="end-check" aria-hidden="true"><svg class="icon"><use href="#i-check"/></svg></span>
+            <div>
+              <p class="label" data-i18n="endLabel">Je bent er!</p>
+              <h2 class="dialog-title" id="endTitle" data-i18n="endTitle">Aangekomen bij het stadhuis</h2>
+            </div>
+          </div>
+          <p class="dialog-lead" data-i18n="endText">Je hebt de hele route van 1929 gevaren: van de Gaardbrug tot aan de Stadhuisbrug. Onderweg kwam je langs deze bruggen:</p>
+          <ol class="end-bridges" id="endBridges"></ol>
+          <div class="btn-row">
+            <button type="button" class="btn btn--primary" id="endAgain"><svg class="icon"><use href="#i-redo"/></svg><span data-i18n="sailAgain">Vaar opnieuw</span></button>
+            <button type="button" class="btn btn--secondary" id="endChoose"><svg class="icon"><use href="#i-map"/></svg><span data-i18n="choosePlace">Kies zelf een plek</span></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="load-error" id="loadError" hidden>
+        <h2>De vaartocht kan niet worden geladen</h2>
+        <p>Open de app via een PHP-server, bijvoorbeeld met <b>php -S localhost:8000 -t public router.php</b> in de map src, en ga dan naar <b>http://localhost:8000</b>. Zie de README.</p>
+      </div>
+    </div>
+  </div>
+
+  <script src="vendor/leaflet/leaflet.js"></script>
+  <script src="js/sound.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

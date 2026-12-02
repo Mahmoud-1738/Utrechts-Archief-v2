@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Beheer – Ontmoet de Oudegracht</title>
+  <link rel="stylesheet" href="../vendor/archivo/400.css">
+  <link rel="stylesheet" href="../vendor/archivo/600.css">
+  <link rel="stylesheet" href="../vendor/archivo/700.css">
+  <link rel="stylesheet" href="../vendor/archivo/700-italic.css">
+  <link rel="stylesheet" href="../vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="cms.css">
+</head>
+<body>
+  <!-- ============ Inloggen ============ -->
+  <main class="login" id="login" hidden>
+    <form class="login-card" id="loginForm" novalidate>
+      <div class="logo" role="img" aria-label="Het Utrechts Archief"><span>HET <i>//////////</i></span><span>UTRECHTS</span><span>ARCHIEF <i>//</i></span><span><i>////////////////</i></span><span><i>////////////////</i></span></div>
+      <h1>Beheer van ‘Ontmoet de Oudegracht’</h1>
+      <p id="loginIntro">Log in om de teksten, beelden, de film en de plekken op de kaart aan te passen.</p>
+      <label for="username">Gebruikersnaam</label>
+      <input type="text" id="username" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+      <label for="password">Wachtwoord</label>
+      <input type="password" id="password" name="password" autocomplete="current-password" required>
+      <p class="form-error" id="loginError" role="alert"></p>
+      <button type="submit" class="btn btn--primary" id="loginButton">Inloggen</button>
+    </form>
+  </main>
+
+  <!-- ============ Beheeromgeving ============ -->
+  <div class="cms" id="cms" hidden>
+    <header class="cms-top">
+      <div class="cms-brand">
+        <div class="logo logo--white" role="img" aria-label="Het Utrechts Archief"><span>HET <i>//////////</i></span><span>UTRECHTS</span><span>ARCHIEF <i>//</i></span><span><i>////////////////</i></span><span><i>////////////////</i></span></div>
+        <p class="cms-title">Beheer <span>Ontmoet de Oudegracht</span></p>
+      </div>
+      <div class="cms-actions">
+        <a class="btn btn--outline-white" href="../" target="_blank" rel="noopener">Bekijk de app</a>
+        <button type="button" class="btn btn--primary" id="saveButton" disabled>Alles opgeslagen</button>
+        <span class="cms-user" id="cmsUser"></span>
+        <button type="button" class="btn btn--ghost" id="logoutButton">Uitloggen</button>
+      </div>
+    </header>
+
+    <div class="cms-body">
+      <nav class="cms-nav" aria-label="Onderdelen">
+        <ul id="navList"></ul>
+        <button type="button" class="btn btn--secondary btn--small" id="addStop">+ Plek toevoegen</button>
+        <p class="nav-help">Plekken staan in de volgorde van de film. Bruggen zijn de vaste punten van de route.</p>
+      </nav>
+      <main class="cms-main" id="main" tabindex="-1">
+        <p class="notice" id="notice" hidden><strong>Let op:</strong> je gebruikt nog het standaardwachtwoord. Kies een eigen wachtwoord voordat de app in het museum staat. <button type="button" class="link-button" id="noticeLink">Wachtwoord nu wijzigen</button></p>
+        <div class="messages" id="messages" role="alert" aria-live="assertive"></div>
+        <div id="editor"></div>
+      </main>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="../vendor/leaflet/leaflet.js"></script>
+  <script src="cms.js"></script>
+</body>
+</html>

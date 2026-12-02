@@ -1,0 +1,7 @@
+# Ontmoet de Oudegracht (Apache, bijvoorbeeld XAMPP)
+# Verborgen bestanden, zoals halve uploads, niet via de browser laten zien.
+<IfModule mod_authz_core.c>
+    <FilesMatch "^\.">
+        Require all denied
+    </FilesMatch>
+</IfModule>
