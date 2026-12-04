@@ -1,0 +1,6 @@
+# Ontmoet de Oudegracht
+# De beheeromgeving en de API horen niet in zoekmachines.
+# Let op: zoekmachines lezen alleen /robots.txt in de hoofdmap van een website.
+User-agent: *
+Disallow: /cms/
+Disallow: /api.php

@@ -101,7 +101,9 @@ function normalize_content(mixed $input): array
             'routeEnd' => n_point($m['routeEnd'] ?? null),
         ],
     ];
-    if ($settings['video'] === '') {
+    if ($settings['video'] === '' && trim(n_str($s['video'] ?? null)) !== '') {
+        $errors[] = 'Instellingen: de film moet een bestand op deze website zijn (bijvoorbeeld media/uploads/film.mp4).';
+    } elseif ($settings['video'] === '') {
         $errors[] = 'Instellingen: er is geen film gekozen.';
     }
     if (!($settings['idleSeconds'] !== null && $settings['idleSeconds'] >= 20 && $settings['idleSeconds'] <= 900)) {
@@ -113,6 +115,9 @@ function normalize_content(mixed $input): array
     }
     if ($settings['map']['tiles'] !== '' && !str_contains($settings['map']['tiles'], '{z}')) {
         $errors[] = 'Instellingen: het adres van de kaarttegels moet {z}, {x} en {y} bevatten.';
+    }
+    if ($settings['map']['tiles'] !== '' && !preg_match('#^https?://#i', $settings['map']['tiles'])) {
+        $errors[] = 'Instellingen: het adres van de kaarttegels moet beginnen met https://';
     }
 
     $intro = n_obj($input['intro'] ?? null);
@@ -187,6 +192,9 @@ function normalize_content(mixed $input): array
             ];
             if ($image['src'] === '') {
                 continue; // lege regel overslaan
+            }
+            if ($image['archiveUrl'] === '' && trim(n_str($im['archiveUrl'] ?? null)) !== '') {
+                $errors[] = "$label, afbeelding " . ($j + 1) . ': de link naar de beeldbank moet beginnen met https://';
             }
             if (trim($image['alt']['nl']) === '') {
                 $errors[] = "$label, afbeelding " . ($j + 1) . ': schrijf een korte beschrijving (alt-tekst). Die is nodig voor bezoekers die slecht zien.';

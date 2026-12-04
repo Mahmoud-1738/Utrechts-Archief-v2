@@ -49,10 +49,13 @@
     marker: null,
     defaultPassword: false,
     username: '',
+    filmDuration: null, // lengte van de film in seconden, zodra die bekend is
   };
   const isDirty = () => Boolean(state.content) && JSON.stringify(state.content) !== state.saved;
   const sortedStops = () => [...state.content.stops].sort((a, b) => a.time - b.time);
   const currentStop = () => state.content.stops.find((s) => s.id === state.selected);
+  // Ligt het moment van deze plek na het einde van de film? (bijvoorbeeld na het uploaden van een kortere film)
+  const afterFilm = (stop) => Boolean(state.filmDuration) && stop.time > state.filmDuration;
 
   /* ================================================================== */
   /* Server                                                             */
@@ -189,16 +192,30 @@
   /* Opslaan                                                            */
   /* ================================================================== */
 
+  // Een veld met een ongeldige waarde telt ook als 'nog niet opgeslagen'
+  const hasInvalidFields = () => document.querySelector('#editor [aria-invalid="true"]') !== null;
+
   function updateSaveButton() {
     const b = $('#saveButton');
-    const dirty = isDirty();
+    const dirty = isDirty() || hasInvalidFields();
     b.disabled = !dirty;
     b.textContent = dirty ? 'Wijzigingen opslaan' : 'Alles opgeslagen';
   }
   const changed = () => updateSaveButton();
 
   async function save() {
-    if (!isDirty()) return;
+    if (!isDirty() && !hasInvalidFields()) return;
+    // Eerst de velden op deze pagina die nog niet kloppen (rood omlijnd), met hun naam
+    const invalid = [...document.querySelectorAll('#editor [aria-invalid="true"]')];
+    if (invalid.length) {
+      const names = invalid.map((f) => {
+        const label = f.id && document.querySelector(`label[for="${f.id}"]`);
+        return `${label ? label.textContent.replace(/\s+/g, ' ').trim() : 'Een veld'}: vul een geldige waarde in.`;
+      });
+      showMessages('Er staan nog velden met een ongeldige waarde (rood omlijnd).', names);
+      invalid[0].focus();
+      return;
+    }
     const b = $('#saveButton');
     b.disabled = true;
     b.textContent = 'Bezig met opslaan…';
@@ -225,7 +242,7 @@
     }
   });
   window.addEventListener('beforeunload', (e) => {
-    if (!isDirty()) return;
+    if (!isDirty() && !hasInvalidFields()) return;
     e.preventDefault();
     e.returnValue = '';
   });
@@ -272,6 +289,38 @@
     updateSaveButton();
   }
 
+  /* De lengte van de film opzoeken, om te waarschuwen voor een moment na het einde */
+  let filmProbe = null;
+  function learnFilmDuration() {
+    const src = state.content && state.content.settings.video;
+    if (!src || (filmProbe && filmProbe.dataset.film === src)) return;
+    state.filmDuration = null;
+    filmProbe = document.createElement('video');
+    filmProbe.preload = 'metadata';
+    filmProbe.muted = true;
+    filmProbe.dataset.film = src;
+    const probe = filmProbe;
+    probe.addEventListener('loadedmetadata', () => {
+      if (probe !== filmProbe || !Number.isFinite(probe.duration) || probe.duration <= 0) return;
+      state.filmDuration = probe.duration;
+      renderNav();
+      updateMomentWarning();
+    });
+    probe.src = mediaUrl(src);
+  }
+
+  function momentWarningText() {
+    return `Dit moment ligt na het einde van de film (de film duurt ${fmt(Math.floor(state.filmDuration))}). Kies een moment binnen de film.`;
+  }
+
+  function updateMomentWarning() {
+    const el = $('#momentWarning');
+    const stop = currentStop();
+    if (!el || !stop) return;
+    el.hidden = !afterFilm(stop);
+    el.textContent = afterFilm(stop) ? momentWarningText() : '';
+  }
+
   function renderNav() {
     const items = [`
       <li><button type="button" class="nav-item" data-select="general" aria-current="${state.selected === 'general'}">
@@ -282,7 +331,7 @@
       items.push(`
       <li><button type="button" class="nav-item" data-select="${esc(s.id)}" aria-current="${state.selected === s.id}">
         <span class="nav-code ${s.kind === 'plek' ? 'nav-code--plek' : ''}" aria-hidden="true">${esc(s.code || '?')}</span>
-        <span class="nav-text"><strong>${esc((s.title && s.title.nl) || 'Zonder titel')}</strong><span>${s.kind === 'brug' ? 'Brug' : 'Plek onderweg'}, ${fmt(s.time)} in de film</span></span>
+        <span class="nav-text"><strong>${esc((s.title && s.title.nl) || 'Zonder titel')}</strong><span>${s.kind === 'brug' ? 'Brug' : 'Plek onderweg'}, ${fmt(s.time)} in de film${afterFilm(s) ? ' · <em class="nav-warn">na het einde van de film</em>' : ''}</span></span>
       </button></li>`);
     });
     $('#navList').innerHTML = items.join('');
@@ -301,11 +350,13 @@
 
   function renderEditor() {
     if (state.map) {
+      state.map.stop(); // lopende animaties stoppen voor de kaart verdwijnt
       state.map.remove();
       state.map = null;
       state.marker = null;
     }
     if (state.selected !== 'general' && !currentStop()) state.selected = 'general';
+    learnFilmDuration();
     const editor = $('#editor');
     if (state.selected === 'general') {
       editor.innerHTML = renderGeneral();
@@ -372,7 +423,7 @@
       <section class="card" aria-labelledby="h-film">
         <h2 id="h-film">De film</h2>
         <p class="hint">Upload hier de film uit 1929 (MP4). Zet daarna bij elke plek opnieuw het juiste moment, want elke film heeft zijn eigen tijden.</p>
-        <video src="${esc(mediaUrl(s.video))}" controls preload="metadata" muted playsinline style="width:100%;max-width:560px;background:#000"></video>
+        <video src="${esc(mediaUrl(s.video))}" controls preload="metadata" muted playsinline class="film-preview"></video>
         <p>Huidig bestand: <strong>${esc(s.video)}</strong></p>
         <div class="row">
           <button type="button" class="btn btn--secondary" data-action="pick-video">Nieuwe film uploaden</button>
@@ -399,12 +450,12 @@
         <h2 id="h-map">Kaart</h2>
         <details>
           <summary>Geavanceerd: kaartlaag aanpassen</summary>
-          <div class="grid-2" style="margin-top:16px">
+          <div class="grid-2 details-body">
             ${input(c, 'settings.map.tiles', 'Adres van de kaarttegels', { help: 'Met {z}, {x} en {y}. Standaard: OpenStreetMap.' })}
             ${input(c, 'settings.map.attribution', 'Bronvermelding van de kaart')}
             ${input(c, 'settings.map.zoom', 'Zoomniveau tijdens de vaartocht', { type: 'number', number: true, min: 15, max: 19, step: 0.25, help: 'Hoger is dichterbij. 17,5 werkt goed.' })}
           </div>
-          <p class="hint" style="margin-top:12px">${esc(m.tiles ? '' : 'Er is nu geen kaartlaag ingesteld.')}</p>
+          <p class="hint details-note">${esc(m.tiles ? '' : 'Er is nu geen kaartlaag ingesteld.')}</p>
         </details>
       </section>
 
@@ -471,7 +522,7 @@
         <h2 id="h-basis">Naam en soort</h2>
         <div class="grid-2">
           ${input(stop, 'code', 'Nummer', { maxlength: 6, help: 'Zoals in de lijst van het archief, bijvoorbeeld 2 of 2a.' })}
-          <fieldset class="field" style="border:0;padding:0;margin:0">
+          <fieldset class="field fieldset-plain">
             <legend class="label">Soort plek</legend>
             <div class="radio-row">
               <label class="radio"><input type="radio" name="kind" value="brug" data-field="kind"${stop.kind === 'brug' ? ' checked' : ''}> Brug (vast punt)</label>
@@ -499,6 +550,7 @@
               <label for="timeField">Moment (minuten:seconden)</label>
               <input type="text" id="timeField" class="time-input" inputmode="decimal" data-field="time" data-type="time" value="${fmt(stop.time)}">
               <small>Bijvoorbeeld 1:04 of 1:04.5</small>
+              <p class="moment-warning" id="momentWarning" role="status"${afterFilm(stop) ? '' : ' hidden'}>${afterFilm(stop) ? momentWarningText() : ''}</p>
             </div>
             <button type="button" class="btn btn--primary" data-action="use-moment">Gebruik dit moment</button>
             <button type="button" class="btn btn--secondary" data-action="show-moment">Bekijk dit moment</button>
@@ -508,8 +560,8 @@
 
       <section class="card" aria-labelledby="h-kaart">
         <h2 id="h-kaart">Plek op de kaart</h2>
-        <p class="hint">Sleep het gele vierkant naar de juiste plek op de gracht, of tik op de kaart. De andere plekken staan er ter oriëntatie bij.</p>
-        <div class="cms-map" id="cmsMap" role="application" aria-label="Kaart: sleep het gele vierkant naar de juiste plek"></div>
+        <p class="hint">Sleep de gele markering naar de juiste plek op de gracht, of tik op de kaart. De andere plekken staan er ter oriëntatie bij.</p>
+        <div class="cms-map" id="cmsMap" role="application" aria-label="Kaart: sleep de gele markering naar de juiste plek"></div>
         <div class="grid-2">
           ${input(stop, 'lat', 'Breedtegraad', { type: 'number', number: true, step: 0.000001 })}
           ${input(stop, 'lng', 'Lengtegraad', { type: 'number', number: true, step: 0.000001 })}
@@ -587,7 +639,7 @@
       autoPan: true,
       keyboard: false,
       zIndexOffset: 1000,
-      icon: L.divIcon({ className: '', html: `<span class="cms-pin cms-pin--edit">${esc(stop.code)}</span>`, iconSize: [46, 46], iconAnchor: [23, 23] }),
+      icon: editPinIcon(stop),
     }).addTo(map);
     const place = (ll) => {
       stop.lat = round6(ll.lat);
@@ -602,7 +654,13 @@
     });
     state.map = map;
     state.marker = marker;
-    setTimeout(() => map.invalidateSize(), 60);
+    // Alleen als deze kaart er nog is (bij snel wisselen van pagina is hij misschien al weg)
+    setTimeout(() => { if (state.map === map) map.invalidateSize(); }, 60);
+  }
+
+  // De plek die je bewerkt: goud, met de vorm van de soort (brug afgerond vierkant, plek rond)
+  function editPinIcon(stop) {
+    return L.divIcon({ className: '', html: `<span class="cms-pin cms-pin--${stop.kind === 'brug' ? 'brug' : 'plek'} cms-pin--edit">${esc(stop.code)}</span>`, iconSize: [46, 46], iconAnchor: [23, 23] });
   }
 
   function syncCoordFields(stop) {
@@ -635,23 +693,29 @@
     let value = el.type === 'checkbox' ? el.checked : el.value;
     if (el.type === 'radio' && !el.checked) return;
     if (el.dataset.type === 'number') {
-      value = Number(String(value).replace(',', '.'));
-      if (!Number.isFinite(value)) return;
+      // Leeg of geen getal: niet overnemen (anders wordt het 0) en het veld rood maken
+      const raw = String(value).trim().replace(',', '.');
+      value = Number(raw);
+      const ok = raw !== '' && Number.isFinite(value);
+      el.setAttribute('aria-invalid', String(!ok));
+      if (!ok) { changed(); return; }
     }
     if (el.dataset.type === 'time') {
       const t = parseTime(value);
       el.setAttribute('aria-invalid', String(!Number.isFinite(t)));
-      if (!Number.isFinite(t)) return;
+      if (!Number.isFinite(t)) { changed(); return; }
       value = Math.round(t * 10) / 10;
     }
     if (el.required) el.setAttribute('aria-invalid', String(!String(value).trim()));
     setPath(target, path, value);
+    if (path === 'time') updateMomentWarning();
     if ((path === 'lat' || path === 'lng') && state.marker) {
       const stop = currentStop();
       state.marker.setLatLng([stop.lat, stop.lng]);
       state.map.panTo([stop.lat, stop.lng]);
     }
     if (['code', 'title.nl', 'time', 'kind'].includes(path)) renderNav();
+    if ((path === 'code' || path === 'kind') && state.marker) state.marker.setIcon(editPinIcon(currentStop()));
     changed();
   }
   $('#editor').addEventListener('input', onEdit);
@@ -669,6 +733,7 @@
       $('#timeField').value = fmt(stop.time);
       $('#timeField').setAttribute('aria-invalid', 'false');
       renderNav();
+      updateMomentWarning();
       changed();
       toast(`Moment ingesteld op ${fmt(stop.time)}.`);
     }

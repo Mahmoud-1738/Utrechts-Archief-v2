@@ -1,4 +1,9 @@
-# Deze map is niet voor de browser: hier staan de database-installatie en hulpscripts.
+# Deze map is niet voor de browser: alleen PHP gebruikt deze bestanden.
+# (Apache 2.4 en LiteSpeed; de tweede regel is voor servers die 'Require' niet kennen.)
 <IfModule mod_authz_core.c>
     Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
 </IfModule>

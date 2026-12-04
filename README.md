@@ -6,6 +6,8 @@ Bezoekers varen mee met een film uit 1929, opgenomen vanaf een boot op de Oudegr
 
 Gemaakt in **PHP** en JavaScript door studenten Web Development van het Grafisch Lyceum Utrecht, module 6.1.
 
+**Demonstratievideo** (3 minuten, app en CMS, met Nederlandse ondertiteling): [`docs/demo/ontmoet-de-oudegracht-demo.mp4`](docs/demo/ontmoet-de-oudegracht-demo.mp4).
+
 ---
 
 ## Wat zit erin
@@ -20,14 +22,15 @@ Gemaakt in **PHP** en JavaScript door studenten Web Development van het Grafisch
 - **Ben je er nog?** Na een tijd zonder aanraking telt de app af en gaat dan terug naar het wachtscherm.
 - **Nederlands en Engels**, geluid aan/uit, en een pop-up **Over** (colofon) met het logo van Het Utrechts Archief.
 - Alleen aanraken, geen muis-hover nodig. Werkt ook op een tablet, laptop en telefoon.
-- Toegankelijk volgens **WCAG 2.1 AA**: contrast, toetsenbord, schermlezer, grote raakvlakken en minder beweging als het apparaat daarom vraagt.
+- Toegankelijk volgens **WCAG 2.1 AA**: contrast, toetsenbord, schermlezer, grote raakvlakken, inzoomen tot 400% en minder beweging als het apparaat daarom vraagt.
+- Privacy: bezoekers laten geen gegevens achter en krijgen geen cookies (zie `privacy.html`).
 
 **Beheeromgeving** (`/cms/`), voor medewerkers zonder technische kennis:
 
 - Teksten in het Nederlands en Engels aanpassen.
 - Beelden uploaden. Een beschrijving (alt-tekst) is verplicht.
 - Per plek het moment in de film kiezen: druk op **Gebruik dit moment** terwijl de film loopt.
-- De plek op de kaart zetten door het vierkant te slepen.
+- De plek op de kaart zetten door de gele markering te slepen.
 - Plekken toevoegen of verwijderen, de film vervangen en de wachttijden instellen.
 - Elke keer opslaan bewaart automatisch de vorige versie. Ging er iets mis? Zet dan een **eerdere versie** terug.
 
@@ -41,7 +44,7 @@ Nodig: [XAMPP](https://www.apachefriends.org) met **PHP 8.1 of hoger** (Apache, 
 
 1. Zet de map `ontmoet-de-oudegracht` in `C:\xampp\htdocs\` (of in een submap, zoals `htdocs\Web\`).
 2. Start **Apache** en **MySQL** in het XAMPP Control Panel.
-3. **Database maken**: open http://localhost/phpmyadmin, klik bovenaan op **Importeren**, kies het bestand `src/database/oudegracht.sql` en klik onderaan op **Importeren**. Dit maakt de database `oudegracht` met alle tabellen en de content.
+3. **Database maken**: open http://localhost/phpmyadmin, klik links op **Nieuw**, typ `oudegracht` en klik op **Aanmaken**. Klik daarna bovenaan op **Importeren**, kies het bestand `src/database/oudegracht.sql` en klik onderaan op **Importeren**. Dat maakt alle tabellen met de content.
    Liever de opdrachtregel? In de map `src`: `php database/install.php` (met XAMPP: `C:\xampp\php\php.exe database/install.php`).
 4. Open de app: http://localhost/ontmoet-de-oudegracht/ (in een submap: http://localhost/Web/ontmoet-de-oudegracht/). Je gaat vanzelf door naar de app.
 5. Beheeromgeving: dezelfde map met `/src/public/cms/` erachter, bijvoorbeeld http://localhost/Web/ontmoet-de-oudegracht/src/public/cms/.
@@ -73,12 +76,24 @@ Open dan http://localhost:8000/ en http://localhost:8000/cms/. `router.php` zorg
 
 Standaard verbindt de app met de database van XAMPP: `127.0.0.1`, gebruiker `root`, geen wachtwoord, database `oudegracht` (zie `src/config.php`). Is dat bij jou anders, bijvoorbeeld op een webserver? Kopieer dan `src/config.local.example.php` naar `src/config.local.php` en vul je eigen gegevens in. Dat bestand staat in `.gitignore`, dus wachtwoorden komen nooit in Git.
 
-### Op een webserver zetten
+### Op een webhost zetten (bijvoorbeeld Hostinger met hPanel)
 
-- Laat de *document root* (webmap) naar `src/public` wijzen. Dan staan `app/`, `data/` en `database/` buiten de website.
-- Importeer `src/database/oudegracht.sql` in de database van de server en zet de gegevens in `config.local.php`.
-- De webserver moet kunnen schrijven in `src/data/` (sessies) en `src/public/media/uploads/`.
-- Gebruik je nginx in plaats van Apache? Die leest geen `.htaccess`; met de document root op `src/public` is dat geen probleem.
+1. **Database**: maak in het controlepaneel een database aan (hPanel → Databases). Je krijgt een databasenaam, gebruiker en wachtwoord, zoals `u123456_oudegracht`.
+2. **Bestanden**: upload de zip in Bestandsbeheer naar `public_html` en pak hem daar uit. Zet de inhoud van de map `ontmoet-de-oudegracht` direct in `public_html`, zodat daar `index.php` en de map `src` staan.
+3. **Verbinding**: maak in `public_html/src/` een bestand `config.local.php` met de gegevens van stap 1 (zie `src/config.local.example.php`; gebruik `localhost` als host). Dit bestand staat in `.gitignore`, dus het wachtwoord komt nooit in Git.
+4. **Tabellen**: open phpMyAdmin vanuit hPanel, klik **links op je database** (`u123456_oudegracht`), dan bovenaan op **Importeren**, kies `src/database/oudegracht.sql` en klik op **Importeren** of **Go**. Het bestand maakt zelf geen database aan; dat mag op een webhost alleen via het controlepaneel.
+5. **PHP-versie**: kies PHP 8.1 of hoger (hPanel → Geavanceerd → PHP-configuratie).
+6. **Openen**: `https://jouwdomein.nl/` stuurt door naar de app. De beheeromgeving staat op `https://jouwdomein.nl/src/public/cms/`.
+7. **Meteen een eigen wachtwoord kiezen**: log in met `beheer` / `oudegracht` en wijzig het wachtwoord direct (Algemeen → *Je wachtwoord wijzigen*). De site staat open op internet!
+8. **Controleren**: `https://jouwdomein.nl/src/config.local.php`, `/src/data/` en `/src/database/oudegracht.sql` moeten een foutpagina geven (403), geen inhoud.
+
+Nog netter, als je host dat toestaat: zet alleen de inhoud van `src/public` in `public_html`, en de mappen `app`, `data` en `database` met `config.php` en `config.local.php` één map hoger, naast `public_html`. Dan staat alleen de website zelf online.
+
+- De webserver moet kunnen schrijven in `src/data/` (sessies) en `src/public/media/uploads/` (bij webhosts is dat standaard zo).
+- Gebruik je nginx in plaats van Apache? Die leest geen `.htaccess`; met de document root op `src/public` is dat geen probleem, maar zet de beveiligingsheaders dan zelf in de nginx-instellingen (zie `app/security.php`).
+- Gebruik **https**: dan gaat HSTS vanzelf aan, en `src/public/.htaccess` stuurt `http://` door naar `https://` (niet op localhost of een IP-adres, dus XAMPP werkt gewoon). Zegt de browser *te veel omleidingen*? Haal dan het blok `<IfModule mod_rewrite.c>` bovenaan dat bestand weg. Controleer de headers daarna op [securityheaders.com](https://securityheaders.com).
+- `robots.txt` (de beheeromgeving uit zoekmachines houden) werkt alleen in de hoofdmap van de website.
+- Toon de versie van Apache niet: zet `ServerTokens Prod` in de serverinstellingen (XAMPP: `apache\conf\extra\httpd-default.conf`).
 
 ---
 
@@ -126,7 +141,7 @@ MySQL moet aan staan. In de map `src`:
 php tests/api-test.php
 ```
 
-Dit zijn 25 tests voor de PHP-kant: controle van de content, de database, inloggen, wachtwoorden, opslaan, eerdere versies, uploaden in delen en de film. De test maakt een tijdelijke testdatabase en ruimt die daarna op, dus je echte database blijft onaangeroerd.
+Dit zijn 27 tests voor de PHP-kant: controle van de content, de database, inloggen, wachtwoorden, opslaan, eerdere versies, uploaden in delen, de film en de beveiligingsheaders. Ook rare tekens, aanhalingstekens, `<script>` en SQL-injectie worden getest. De test maakt een tijdelijke testdatabase en ruimt die daarna op, dus je echte database blijft onaangeroerd.
 
 **Optioneel**: tests in een echte browser plus een WCAG 2.1 AA-controle (axe-core). Hiervoor heb je ook Node.js nodig:
 
@@ -149,6 +164,7 @@ Uitkomsten staan in [`docs/testrapport.md`](docs/testrapport.md).
 ├── start-digibord.bat           start PHP + Chrome in kioskmodus (Windows)
 ├── docs/
 │   ├── debriefing-notities.md   eisen uit briefing en Notion + open vragen aan het archief
+│   ├── demo/                    demonstratievideo van app en CMS (.mp4) met ondertiteling (.srt)
 │   ├── technisch-ontwerp.md     architectuur, datamodel, API, keuzes
 │   ├── testrapport.md           automatische tests, WCAG-controle, testplan digibord
 │   ├── screenshots/             schermafbeeldingen van de werkende app
@@ -156,14 +172,17 @@ Uitkomsten staan in [`docs/testrapport.md`](docs/testrapport.md).
 └── src/
     ├── config.php               instellingen (eigen database-gegevens in config.local.php)
     ├── router.php               alleen voor de ingebouwde PHP-server
-    ├── app/                     PHP: basis, database, content controleren, film versturen
+    ├── app/                     PHP: basis, database, content controleren, beveiligingsheaders, film versturen
     ├── database/                oudegracht.sql (tabellen + content), install.php, gebruiker.php
     ├── data/                    sessies van de beheeromgeving (niet via de browser bereikbaar)
     ├── public/                  de website
     │   ├── index.html           bezoekers-app
+    │   ├── privacy.html         privacyverklaring
     │   ├── api.php              de API voor app en CMS
+    │   ├── favicon.svg/.ico, apple-touch-icon.png, robots.txt
     │   ├── css/app.css
     │   ├── js/app.js            film ↔ kaart, varen, pop-ups, wachtscherm, talen
+    │   ├── js/fit-early.js      kiest de opmaak vóór het tekenen (niets verspringt)
     │   ├── js/sound.js          geluiden (gemaakt met de Web Audio API, geen bestanden)
     │   ├── cms/                 beheeromgeving (index.html, cms.css, cms.js)
     │   ├── media/               film en geüploade beelden
@@ -182,3 +201,4 @@ Er is geen build-stap en er zijn geen pakketten nodig (geen Composer of npm): wa
 - **Kaartgegevens**: © OpenStreetMap-bijdragers ([ODbL](https://www.openstreetmap.org/copyright)).
 - **Software**: [Leaflet](https://leafletjs.com) 1.9.4 (BSD-2), lettertype [Archivo](https://fonts.google.com/specimen/Archivo) (SIL Open Font License). De licenties staan in `src/public/vendor/`.
 - **Teksten**: bronmateriaal van Het Utrechts Archief. De Engelse vertalingen en kijkvragen zijn door het team gemaakt, met hulp van AI. Laat ze voor de oplevering controleren door het archief.
+- **Code en documentatie**: geschreven met hulp van AI (Claude).

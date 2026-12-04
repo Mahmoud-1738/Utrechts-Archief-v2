@@ -68,6 +68,8 @@
       aboutAppTitle: 'Over deze toepassing',
       aboutAppText: 'Gemaakt voor de tentoonstelling ‘Ontmoet de Oudegracht’ (maart 2027), ter gelegenheid van 900 jaar Oudegracht. De film uit 1929 is opgenomen vanaf een varende boot, van de Gaardbrug tot de Stadhuisbrug. De beelden komen uit de collectie van Het Utrechts Archief.',
       madeBy: 'Gemaakt door',
+      privacyTitle: 'Privacy',
+      privacyText: 'Deze app verzamelt geen gegevens van bezoekers, plaatst geen cookies en houdt geen statistieken bij. De kaart komt van OpenStreetMap; die dienst ziet daarbij alleen het internetadres van dit apparaat.',
       mapCredit: 'Kaart',
       seconds: 'seconden',
       idleTitle: 'Ben je er nog?',
@@ -135,6 +137,8 @@
       aboutAppTitle: 'About this app',
       aboutAppText: 'Made for the exhibition ‘Meet the Oudegracht’ (March 2027), marking 900 years of the Oudegracht. The 1929 film was shot from a moving boat, from the Gaardbrug to the Stadhuisbrug. The images come from the collection of Het Utrechts Archief.',
       madeBy: 'Made by',
+      privacyTitle: 'Privacy',
+      privacyText: 'This app does not collect any visitor data, does not set cookies and does not keep statistics. The map comes from OpenStreetMap; that service only sees the internet address of this device.',
       mapCredit: 'Map',
       seconds: 'seconds',
       idleTitle: 'Are you still there?',
@@ -208,7 +212,9 @@
   function fit() {
     const w = window.innerWidth;
     const h = window.innerHeight;
-    const compact = w / h < 1.25 || w < 900;
+    // Smal, staand of ingezoomd (bijvoorbeeld 200% in de browser): de gewone, meeschalende opmaak (WCAG 1.4.4 en 1.4.10).
+    // Breed scherm, zoals het digibord: het 1920×1080-ontwerp, passend geschaald.
+    const compact = w / h < 1.25 || w < 1280;
     document.documentElement.classList.toggle('compact', compact);
     if (!compact) stage.style.setProperty('--scale', Math.min(w / 1920, h / 1080));
     if (map) setTimeout(() => map.invalidateSize(), 60);
@@ -410,7 +416,7 @@
       b.className = `tstop tstop--${stop.kind}`;
       b.dataset.index = String(i);
       b.textContent = stop.code;
-      b.style.left = `${(stop.time / d) * 100}%`;
+      b.style.left = `${clamp(stop.time / d, 0, 1) * 100}%`; // een moment na het einde van de film blijft op de tijdlijn
       holder.appendChild(b);
     });
     track.setAttribute('aria-valuemax', String(Math.round(d)));
@@ -625,6 +631,7 @@
     if (i < 0 || !state.stops[i]) {
       badge.innerHTML = '<svg class="icon" viewBox="0 0 64 64"><use href="#i-boat"/></svg>';
       badge.classList.remove('is-small');
+      badge.classList.add('is-round');
       $('#infoLabel').textContent = ui.start;
       title.textContent = tx(state.content.intro.title);
       text.innerHTML = paragraphs(tx(state.content.intro.text));
@@ -632,6 +639,7 @@
       const stop = state.stops[i];
       badge.textContent = stop.code;
       badge.classList.toggle('is-small', stop.code.length > 1);
+      badge.classList.toggle('is-round', stop.kind === 'plek'); // plekken rond, bruggen afgerond vierkant
       $('#infoLabel').textContent = `${stop.kind === 'brug' ? ui.brug : ui.plek} · ${ui.stopOf(i + 1, state.stops.length)}`;
       title.textContent = tx(stop.title);
       const body = tx(stop.text);
@@ -669,6 +677,7 @@
     const stop = state.stops[Math.max(0, i)];
     if (!stop) return;
     $('#attractNum').textContent = stop.code;
+    $('#attractNum').classList.toggle('is-round', stop.kind === 'plek');
     $('#attractNowTitle').textContent = tx(stop.title);
   }
 

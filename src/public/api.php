@@ -14,6 +14,8 @@
 
 declare(strict_types=1);
 
+// De map van de website, hoe die ook heet (public, public_html, www …)
+define('PUBLIC_DIR', __DIR__);
 require __DIR__ . '/../app/bootstrap.php';
 
 const ALLOWED_UPLOADS = [

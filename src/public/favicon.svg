@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>Ontmoet de Oudegracht</title>
+  <rect width="64" height="64" rx="14" fill="#010044"/>
+  <path d="M10 37h44l-6 11H16z" fill="#B2910A" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/>
+  <rect x="22" y="27" width="16" height="10" fill="#fff"/>
+  <path d="M30 27V13l11 6-11 4" fill="#B2910A" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>
+</svg>

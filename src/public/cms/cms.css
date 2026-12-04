@@ -120,6 +120,8 @@ input[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: var(--
 .moment video { width: 100%; background: #000; aspect-ratio: 4 / 3; }
 .moment-side { display: flex; flex-direction: column; gap: 12px; }
 .time-input { font: 700 28px/1.2 var(--font) !important; font-variant-numeric: tabular-nums; }
+.moment-warning { margin: 4px 0 0; color: var(--rood); font-weight: 700; }
+.nav-text .nav-warn { color: var(--rood); font-style: normal; font-weight: 700; }
 
 /* Kaart */
 .cms-map { height: 380px; border: 2px solid var(--lijn); }
@@ -173,3 +175,37 @@ input[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: var(--
   .grid-2, .grid-3, .moment, .image-item { grid-template-columns: 1fr; }
   .image-item img { width: 100%; height: 200px; }
 }
+
+/* ===================================================================== */
+/* Vormen: zoals in de app niet alles vierkant                            */
+/* (brug = afgerond vierkant, plek = cirkel; knoppen zijn pillen)          */
+/* ===================================================================== */
+
+.btn, .radio, .lang, .progress, .progress span { border-radius: 999px; }
+input[type="text"], input[type="password"], input[type="number"], input[type="url"], textarea, select { border-radius: 10px; }
+.login-card { border-radius: 20px; }
+.card { border-radius: 16px; }
+.nav-item { border-radius: 12px; }
+.nav-code { border-radius: 10px; }
+.nav-code--plek, .nav-code--general { border-radius: 50%; }
+.messages, .notice, .toast { border-radius: 12px; }
+.image-item, .dropzone { border-radius: 14px; }
+.image-item img, .moment video { border-radius: 10px; }
+.cms-map { border-radius: 14px; overflow: hidden; }
+.cms-pin { border-radius: 50%; }
+.cms-pin--brug { border-radius: 10px; }
+
+/* Kleine hulpklassen (geen inline style-attributen, zodat de Content-Security-Policy streng kan blijven) */
+.film-preview { width: 100%; max-width: 560px; background: #000; border-radius: 10px; }
+.details-body { margin-top: 16px; }
+.details-note { margin-top: 12px; }
+.fieldset-plain { border: 0; padding: 0; margin: 0; min-width: 0; }
+.login-note { font-size: 14px; line-height: 1.5; color: var(--leisteen); margin-top: 4px; }
+
+/* Privacyverklaring */
+.privacy-page { min-height: 100%; padding: 32px 16px; background: var(--papier); }
+.privacy-page .card { max-width: 760px; margin: 0 auto; }
+.privacy-page h1 { font: 700 32px/1.2 var(--font); }
+.privacy-page h2 { font: 700 20px/1.3 var(--font); margin-top: 8px; }
+.privacy-page p, .privacy-page li { max-width: 68ch; }
+.privacy-page ul { margin: 0; padding-left: 20px; }

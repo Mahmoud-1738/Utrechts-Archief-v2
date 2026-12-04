@@ -2,16 +2,21 @@
 <html lang="nl">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Ontmoet de Oudegracht – Het Utrechts Archief</title>
   <meta name="description" content="Vaar mee over de Oudegracht van 1929. Interactieve film met kaart en beelden uit Het Utrechts Archief.">
-  <link rel="stylesheet" href="vendor/archivo/400.css">
-  <link rel="stylesheet" href="vendor/archivo/600.css">
-  <link rel="stylesheet" href="vendor/archivo/700.css">
-  <link rel="stylesheet" href="vendor/archivo/700-italic.css">
-  <link rel="stylesheet" href="vendor/archivo/800.css">
+  <meta name="theme-color" content="#010044">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="nl_NL">
+  <meta property="og:title" content="Ontmoet de Oudegracht">
+  <meta property="og:description" content="Vaar mee over de Oudegracht van 1929: een film met een live kaart en beelden uit Het Utrechts Archief.">
+  <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="stylesheet" href="vendor/archivo/archivo.css">
   <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
   <link rel="stylesheet" href="css/app.css">
+  <script src="js/fit-early.js"></script>
 </head>
 <body>
   <!-- Iconen (één keer gedefinieerd, overal hergebruikt) -->
@@ -63,7 +68,7 @@
       <main class="layout">
         <section class="left" aria-label="Film en bediening">
           <div class="film" id="film">
-            <video id="video" muted playsinline preload="auto" disablepictureinpicture></video>
+            <video id="video" muted playsinline preload="auto"></video>
             <div class="film-year" aria-hidden="true">1929</div>
             <p class="film-note" id="placeholderNote" hidden data-i18n="placeholderNote">Voorbeeldbeeld · hier komt de film uit 1929</p>
             <div class="kijkvraag is-hidden" id="kijkvraag" aria-hidden="true">
@@ -169,13 +174,13 @@
           <div class="photo-top">
             <div>
               <p class="photo-kicker" id="photoKicker"></p>
-              <h2 class="photo-counter" id="photoCounter"></h2>
+              <h2 class="photo-counter" id="photoCounter">Foto</h2>
             </div>
             <button type="button" class="btn btn--outline-white" data-close><svg class="icon"><use href="#i-close"/></svg><span data-i18n="close">Sluiten</span></button>
           </div>
           <div class="photo-stage" id="photoStage">
             <button type="button" class="btn btn--outline-white photo-nav" id="photoPrev"><svg class="icon"><use href="#i-prev"/></svg><span data-i18n="prevPhoto">Vorige foto</span></button>
-            <img id="photoImg" alt="">
+            <img id="photoImg" alt="" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7">
             <button type="button" class="btn btn--outline-white photo-nav" id="photoNext"><span data-i18n="nextPhoto">Volgende foto</span><svg class="icon"><use href="#i-next"/></svg></button>
           </div>
           <div class="photo-bottom">
@@ -210,6 +215,8 @@
               <p class="label" data-i18n="madeBy">Gemaakt door</p>
               <p id="aboutMakers"></p>
               <p class="about-small" id="aboutMap"></p>
+              <h3 data-i18n="privacyTitle">Privacy</h3>
+              <p data-i18n="privacyText">Deze app verzamelt geen gegevens van bezoekers, plaatst geen cookies en houdt geen statistieken bij. De kaart komt van OpenStreetMap; die dienst ziet daarbij alleen het internetadres van dit apparaat.</p>
             </div>
           </div>
         </div>

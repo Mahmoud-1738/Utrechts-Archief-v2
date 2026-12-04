@@ -198,7 +198,7 @@ img { max-width: 100%; }
 .track-stops { position: absolute; inset: 0; pointer-events: none; }
 .track-stops .tstop { pointer-events: auto; }
 
-/* Punten op tijdlijn en kaart: vierkante HUA-kleurvlakjes */
+/* Punten op tijdlijn en kaart in de HUA-kleuren (vormen: zie 'Vormen' onderaan) */
 .tstop, .pin {
   display: grid; place-items: center; padding: 0;
   border: 3px solid; font-family: var(--font); font-weight: 700;
@@ -213,7 +213,7 @@ img { max-width: 100%; }
   box-shadow: 0 4px 10px rgba(1, 0, 68, .35); z-index: 2;
 }
 .tstop.is-active { width: 56px; height: 56px; font-size: 24px; }
-/* Grotere raakvlakken dan het zichtbare vierkantje */
+/* Grotere raakvlakken dan het zichtbare nummer */
 .tstop::after { content: ""; position: absolute; inset: -12px; }
 
 .button-row { display: flex; align-items: center; justify-content: center; gap: 24px; }
@@ -491,7 +491,7 @@ html.compact .stage {
   width: auto; height: auto; min-height: 100vh; transform: none; overflow: visible;
 }
 html.compact .topbar {
-  height: auto; flex-wrap: wrap; gap: 16px; padding: 16px max(16px, env(safe-area-inset-left)) ;
+  height: auto; flex-wrap: wrap; gap: 16px; padding: 16px;
 }
 html.compact .topbar .logo { font-size: 11px; line-height: 12px; }
 html.compact .brand { gap: 16px; }
@@ -576,3 +576,93 @@ html.compact .attract-cta-text strong { font-size: 28px; line-height: 32px; }
 html.compact .attract-cta-text span { font-size: 18px; line-height: 24px; }
 html.compact .attract-cta-text em { font-size: 12px; }
 html.compact .mode-attract .map-panel { display: none; }
+
+/* ===================================================================== */
+/* Vormen: niet alles vierkant                                            */
+/*  - knoppen zijn pillen, de afspeelknop is een cirkel                    */
+/*  - bruggen zijn afgeronde vierkanten, plekken onderweg zijn cirkels:    */
+/*    zo verschillen ze in vorm én kleur, op de tijdlijn en op de kaart    */
+/*  - panelen en pop-ups hebben afgeronde hoeken                           */
+/* ===================================================================== */
+
+:root { --r-pill: 999px; --r-card: 20px; --r-small: 12px; --r-brug: 12px; }
+
+/* Knoppen en labels */
+.btn, .film-year, .film-note, .map-hint { border-radius: var(--r-pill); }
+.btn-play { border-radius: 50%; }
+.segmented .segment:first-child { border-radius: var(--r-pill) 0 0 var(--r-pill); padding-left: 40px; }
+.segmented .segment:last-child { border-radius: 0 var(--r-pill) var(--r-pill) 0; padding-right: 40px; }
+
+/* Nummers: brug = afgerond vierkant, plek = cirkel */
+.tstop--brug, .pin--brug { border-radius: var(--r-brug); }
+.tstop--plek, .pin--plek { border-radius: 50%; }
+.tstop.is-active.tstop--brug, .pin.is-active.pin--brug { border-radius: 16px; }
+.info-badge, .attract-num, .end-chip b { border-radius: 16px; }
+.info-badge.is-round, .attract-num.is-round { border-radius: 50%; }
+
+/* Tijdlijn */
+.track-bar, .track-fill { border-radius: 5px; }
+.track-head { border-radius: 2px; }
+
+/* Panelen */
+.film, .map-panel, .info { border-radius: var(--r-card); overflow: hidden; }
+.mode-attract .film { border-radius: 0; }
+.leaflet-control-zoom.leaflet-bar { border-radius: 16px; overflow: hidden; }
+.thumb { border-radius: var(--r-small); overflow: hidden; }
+
+/* In de film */
+.kijkvraag, .sail-toast { border-radius: var(--r-card); }
+.kijkvraag-q { border-radius: 50%; }
+
+/* Pop-ups */
+.dialog { border-radius: 28px; }
+.step-num { border-radius: 50%; }
+.step-icon { border-radius: 18px; }
+.end-check { border-radius: 50%; }
+.end-chip { border-radius: var(--r-pill); padding: 6px; }
+.about-address { border-radius: var(--r-small); }
+.photo-stage img { border-radius: var(--r-small); }
+.photo-dots i { border-radius: 50%; }
+
+/* Wachtscherm */
+.attract-now { border-radius: 28px; padding: 12px; }
+.attract-cta { border-radius: 28px; }
+.attract-hand { border-radius: 50%; }
+
+html.compact .tstop--brug { border-radius: 9px; }
+html.compact .tstop.is-active.tstop--brug { border-radius: 12px; }
+
+html.compact .segmented .segment:first-child { padding-left: 24px; }
+html.compact .segmented .segment:last-child { padding-right: 24px; }
+
+/* Kleine telefoons (tot 420 px, en 400% zoom): alles past zonder horizontaal scrollen (WCAG 1.4.10) */
+html.compact .layout { grid-template-columns: minmax(0, 1fr); }
+html.compact .film-note { max-width: calc(100% - 110px); border-radius: 14px; text-align: right; }
+html.compact .mode-attract .film-note { top: 100px; left: 12px; right: auto; bottom: auto; max-width: calc(100% - 24px); text-align: left; }
+html.compact .attract-now { padding: 8px; border-radius: 20px; max-width: calc(100% - 24px); }
+@media (max-width: 420px) {
+  /* Vorige/volgende plek: ronde pijlknoppen; de tekst blijft er voor schermlezers */
+  html.compact .button-row .btn { width: 60px; min-height: 60px; padding: 0; border-radius: 50%; }
+  html.compact .button-row .btn span {
+    position: absolute; width: 1px; height: 1px; overflow: hidden;
+    clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;
+  }
+  html.compact .layer { padding: 8px; }
+  html.compact .dialog, html.compact .dialog--idle { padding: 20px 16px; }
+  html.compact .segment { padding: 0 12px; font-size: 16px; gap: 6px; }
+  html.compact .segmented .segment:first-child { padding-left: 16px; }
+  html.compact .segmented .segment:last-child { padding-right: 16px; }
+  html.compact .segment .icon { width: 18px; height: 18px; }
+  html.compact .top-actions .btn { padding: 0 12px; font-size: 16px; }
+}
+
+/* Compact op een breder scherm (tablet liggend, ingezoomde laptop): film links, kaart en informatie rechts.
+   Staat onderaan, zodat het voor de regel met één kolom gaat. */
+@media (min-width: 900px) {
+  html.compact .layout { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: start; }
+  html.compact .side { grid-template-rows: 280px auto; }
+}
+@media (max-width: 420px) {
+  /* De uitleg bij de kaart rechtsboven, zodat hij de bronvermelding niet bedekt */
+  html.compact .map-hint { top: 8px; right: 8px; bottom: auto; left: auto; max-width: 60%; }
+}

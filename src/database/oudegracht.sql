@@ -1,21 +1,23 @@
 -- ==========================================================================
---  Ontmoet de Oudegracht – database (MySQL / MariaDB, bijvoorbeeld XAMPP)
+--  Ontmoet de Oudegracht – database (MySQL / MariaDB)
 --
---  Importeren: open phpMyAdmin (http://localhost/phpmyadmin), klik bovenaan op
---  "Importeren", kies dit bestand en klik op "Importeren" onderaan de pagina.
---  Of op de opdrachtregel, in de map src:  php database/install.php
+--  Dit bestand maakt alle tabellen met de content in de database die je
+--  in phpMyAdmin hebt geselecteerd. Het maakt zelf geen database aan, want
+--  dat mag bij de meeste webhosts alleen via het controlepaneel.
 --
---  Dit maakt de database `oudegracht` met alle tabellen en de content.
---  Inloggen in de beheeromgeving: gebruiker  beheer  wachtwoord  oudegracht
---  (kies daarna in het CMS meteen een eigen wachtwoord).
+--  XAMPP:    phpMyAdmin (http://localhost/phpmyadmin) → links op "Nieuw" →
+--            naam  oudegracht  → "Aanmaken". Daarna "Importeren" → dit bestand.
+--            (Of op de opdrachtregel, in de map src:  php database/install.php)
+--  Webhost:  maak de database in het controlepaneel (zoals hPanel), klik in
+--            phpMyAdmin links op die database en daarna op "Importeren".
+--
+--  Inloggen in de beheeromgeving: gebruiker  beheer  wachtwoord  oudegracht.
+--  Kies daarna in het CMS meteen een eigen wachtwoord, zeker op een website!
 --
 --  LET OP: opnieuw importeren zet alles terug naar het begin.
 -- ==========================================================================
 
 SET NAMES utf8mb4;
-
-CREATE DATABASE IF NOT EXISTS `oudegracht` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-USE `oudegracht`;
 
 DROP TABLE IF EXISTS `requested_images`;
 DROP TABLE IF EXISTS `images`;

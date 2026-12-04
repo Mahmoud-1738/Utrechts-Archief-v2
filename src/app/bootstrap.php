@@ -14,7 +14,9 @@ if (PHP_VERSION_ID < 80100) {
 ini_set('display_errors', '0'); // fouten nooit tussen de JSON zetten
 
 define('APP_ROOT', dirname(__DIR__));                    // de map src/
-define('PUBLIC_DIR', APP_ROOT . '/public');
+if (!defined('PUBLIC_DIR')) {
+    define('PUBLIC_DIR', APP_ROOT . '/public');
+}
 // DATA_DIR (sessies) en UPLOAD_DIR zijn aan te passen met omgevingsvariabelen (bijvoorbeeld voor de tests).
 define('DATA_DIR', rtrim(getenv('DATA_DIR') ?: APP_ROOT . '/data', '/\\'));
 define('SESSION_DIR', DATA_DIR . '/sessions');
@@ -23,6 +25,7 @@ define('UPLOAD_DIR', rtrim(getenv('UPLOAD_DIR') ?: PUBLIC_DIR . '/media/uploads'
 // Het wachtwoord waarmee de database wordt geleverd. Het CMS waarschuwt zolang het in gebruik is.
 const DEFAULT_PASSWORD = 'oudegracht';
 
+require_once __DIR__ . '/security.php';
 require_once __DIR__ . '/content.php';
 require_once __DIR__ . '/db.php';
 require_once __DIR__ . '/repository.php';
@@ -66,9 +69,13 @@ function config(string $key): mixed
 function json_out(array $data, int $status = 200): never
 {
     http_response_code($status);
+    security_headers();
     header('Content-Type: application/json; charset=utf-8');
     header('Cache-Control: no-store');
-    header('X-Content-Type-Options: nosniff');
+    header('X-Robots-Tag: noindex');
+    if (function_exists('ob_gzhandler') && !ini_get('zlib.output_compression')) {
+        ob_start('ob_gzhandler'); // ingepakt (gzip) als de browser dat kan
+    }
     echo json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     exit;
 }
@@ -120,8 +127,7 @@ const SESSION_NAME = 'cms_session';
 
 function is_https(): bool
 {
-    return (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
-        || (string) ($_SERVER['SERVER_PORT'] ?? '') === '443';
+    return request_is_https();
 }
 
 /** Het cookie geldt alleen voor deze app, ook als hij in een submap staat (bijvoorbeeld in XAMPP). */
