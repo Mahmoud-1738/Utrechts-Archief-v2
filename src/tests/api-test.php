@@ -200,6 +200,15 @@ test('gevaarlijke adressen (javascript:) worden weggefilterd', function () {
     $c['stops'][0]['images'][0]['src'] = '../../config.php';
     $clean = normalize_content($c)['content'];
     check($clean['stops'][0]['requestedImages'] === ['https://hetutrechtsarchief.nl/beeld/1'], 'javascript:-link bleef staan');
+    $c1 = content();
+    $c1['stops'][0]['images'][0]['archiveUrl'] = 'javascript:alert(1)';
+    check((bool) preg_grep('/beeldbank moet beginnen met https/', normalize_content($c1)['errors']), 'geen melding over de verkeerde link');
+    $c2 = content();
+    $c2['settings']['map']['tiles'] = 'javascript:{z}';
+    $c2['settings']['video'] = '../../config.php';
+    $errors = normalize_content($c2)['errors'];
+    check((bool) preg_grep('/kaarttegels moet beginnen met https/', $errors), 'geen melding over de kaartlaag');
+    check((bool) preg_grep('/film moet een bestand op deze website zijn/', $errors), 'geen melding over de film');
     check(!in_array('../../config.php', array_column(array_merge(...array_column($clean['stops'], 'images')), 'src'), true), 'pad met .. bleef staan');
 });
 
@@ -218,8 +227,10 @@ test('opslaan, versies, uploaden en wachtwoord wijzigen kan alleen ingelogd', fu
     check(http('POST', 'api.php?action=password', ['current' => 'oudegracht', 'new' => 'nieuwwachtwoord'])['status'] === 401, 'wachtwoord zonder login');
 });
 
-test('een fout wachtwoord of onbekende gebruiker wordt geweigerd', function () {
-    foreach ([['beheer', 'fout'], ['bestaatniet', 'oudegracht'], ['', '']] as [$user, $password]) {
+test('een fout wachtwoord, onbekende gebruiker, SQL-injectie of script wordt geweigerd', function () {
+    $sql = "' OR '1'='1";
+    $xss = '<script>alert("hoi, kan jij dit lezen!");</script>';
+    foreach ([['beheer', 'fout'], ['bestaatniet', 'oudegracht'], ['', ''], [$sql, $sql], ["beheer' --", 'x'], [$xss, $xss]] as [$user, $password]) {
         $res = login($user, $password);
         check($res['status'] === 401, "status {$res['status']} voor $user");
         check(!isset($res['headers']['set-cookie']), "toch een cookie voor $user");
@@ -244,6 +255,18 @@ test('een wijziging vanaf een andere website wordt geweigerd', function () {
 
 echo "\nOpslaan en eerdere versies\n";
 
+test('script, aanhalingstekens en rare tekens worden letterlijk bewaard', function () {
+    $c = content();
+    $raw = '<script>alert("hoi, kan jij dit lezen!");</script> \'enkel\' "dubbel" & 🚤 ß 中文 العربية';
+    $c['stops'][0]['title']['nl'] = $raw;
+    $c['stops'][0]['text']['nl'] = $raw;
+    $res = http('PUT', 'api.php?action=content', $c);
+    check($res['status'] === 200, 'status ' . $res['status']);
+    check(content()['stops'][0]['title']['nl'] === $raw, 'tekst veranderd: ' . content()['stops'][0]['title']['nl']);
+    check(str_contains(http('GET', 'api.php?action=content')['body'], '\u003C') || str_contains(http('GET', 'api.php?action=content')['body'], '<script>'), 'JSON onleesbaar');
+    check(http('GET', 'api.php?action=content')['headers']['content-type'][0] === 'application/json; charset=utf-8', 'geen JSON-type');
+});
+
 test('ongeldige content wordt niet opgeslagen en geeft uitleg', function () {
     $c = content();
     $c['intro']['title']['nl'] = '';
@@ -254,6 +277,7 @@ test('ongeldige content wordt niet opgeslagen en geeft uitleg', function () {
 });
 
 test('opslaan schrijft alle tabellen en bewaart de vorige versie', function () {
+    $before = count(http('GET', 'api.php?action=backups')['json']['backups'] ?? []);
     $c = content();
     $c['intro']['title']['nl'] = 'Nieuwe titel';
     $c['stops'][6]['images'][] = ['src' => 'media/uploads/x.jpg', 'alt' => ['nl' => 'Testbeeld', 'en' => 'Test image'], 'caption' => ['nl' => '', 'en' => ''], 'credit' => '', 'archiveUrl' => ''];
@@ -269,17 +293,18 @@ test('opslaan schrijft alle tabellen en bewaart de vorige versie', function () {
     check($kalis['time'] === 101.5 && count($kalis['images']) === 3 && $kalis['images'][2]['alt']['nl'] === 'Testbeeld', 'plek niet goed opgeslagen');
     check(is_string($saved['updatedAt']), 'updatedAt ontbreekt');
     $versions = http('GET', 'api.php?action=backups')['json']['backups'] ?? [];
-    check(count($versions) === 1 && $versions[0]['savedBy'] === 'beheer', 'vorige versie niet bewaard');
+    check(count($versions) === $before + 1 && $versions[0]['savedBy'] === 'beheer', 'vorige versie niet bewaard');
     check((bool) preg_match('/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/', $versions[0]['savedAt']), 'datum onleesbaar: ' . $versions[0]['savedAt']);
 });
 
 test('een eerdere versie terugzetten', function () {
     $versions = http('GET', 'api.php?action=backups')['json']['backups'];
+    $before = count($versions);
     $res = http('POST', 'api.php?action=restore&name=' . $versions[0]['name']);
     check($res['status'] === 200, 'status ' . $res['status'] . ' ' . $res['body']);
     $c = content();
     check($c['intro']['title']['nl'] !== 'Nieuwe titel' && count($c['stops']) === 8, 'niet teruggezet');
-    check(count(http('GET', 'api.php?action=backups')['json']['backups']) === 2, 'terugzetten bewaart zelf ook de versie ervoor');
+    check(count(http('GET', 'api.php?action=backups')['json']['backups']) === $before + 1, 'terugzetten bewaart zelf ook de versie ervoor');
 });
 
 test('een onbekende of ongeldige versie wordt geweigerd', function () {
@@ -340,6 +365,19 @@ test('de film kan in stukken worden opgevraagd (vooruit en terug spoelen)', func
     $res = http('GET', 'media/video/oudegracht-1929.mp4', null, ['Range: bytes=1000-1999']);
     check($res['status'] === 206, 'status ' . $res['status']);
     check($res['body'] === file_get_contents($src . '/public/media/video/oudegracht-1929.mp4', false, null, 1000, 1000), 'verkeerde bytes');
+});
+
+test('beveiligingsheaders op pagina’s, bestanden en de API', function () {
+    foreach (['', 'cms/', 'css/app.css', 'privacy.html', 'favicon.ico', 'api.php?action=content'] as $path) {
+        $res = http('GET', $path);
+        check($res['status'] === 200, "$path: status {$res['status']}");
+        foreach (['content-security-policy', 'x-frame-options', 'x-content-type-options', 'referrer-policy', 'permissions-policy'] as $name) {
+            check(isset($res['headers'][$name]), "$path: $name ontbreekt");
+        }
+        check(!isset($res['headers']['x-powered-by']), "$path: PHP-versie zichtbaar");
+        check(!str_contains($res['headers']['content-security-policy'][0], 'unsafe-inline'), "$path: CSP staat inline code toe");
+    }
+    check(http('GET', 'robots.txt')['status'] === 200, 'robots.txt ontbreekt');
 });
 
 test('verborgen bestanden zijn niet op te vragen', function () {

@@ -1,6 +1,6 @@
 # Technisch ontwerp: Ontmoet de Oudegracht
 
-*Versie 0.3 (PHP + MySQL), 30 november 2026*
+*Versie 0.4 (PHP + MySQL), 4 december 2026*
 
 ## 1. Doel
 
@@ -79,7 +79,13 @@ stateDiagram-v2
 
 Het ontwerp is gemaakt op **1920 × 1080** (digibord). De app tekent op een ‘podium’ van precies die maat en schaalt dat met `transform: scale()` naar het scherm. Zo blijft alles op elk groot scherm op dezelfde plek.
 
-Is het scherm smal of staand (breedte/hoogte < 1,25 of smaller dan 900 px)? Dan schakelt de app naar een **compacte opmaak** onder elkaar: film, tijdlijn, knoppen, kaart, informatie. Dan scrolt de pagina gewoon. In de compacte tijdlijn staan alleen de bruggen, anders worden de raakvlakken te klein.
+Is het scherm smaller dan 1280 px of staand (breedte/hoogte < 1,25)? Dan schakelt de app naar een **compacte opmaak** die gewoon meeschaalt en scrolt. Vanaf 900 px breed (een tablet liggend, of een laptop die is ingezoomd) staan film en bediening links en kaart en informatie rechts; smaller staat alles onder elkaar. In de compacte tijdlijn staan alleen de bruggen, anders worden de raakvlakken te klein. Op telefoons tot 420 px worden ‘Vorige/Volgende plek’ ronde pijlknoppen; de tekst blijft er voor schermlezers.
+
+Zo werkt inzoomen in de browser zoals het hoort: bij 200% wordt de tekst echt groter (WCAG 1.4.4), en tot 320 px breed hoeft niemand horizontaal te scrollen (WCAG 1.4.10).
+
+De keuze tussen de twee opmaken gebeurt al vóór de pagina getekend wordt, met het kleine script `js/fit-early.js` in de `<head>`. Zo verspringt er niets tijdens het laden.
+
+**Vormen.** Knoppen zijn pillen, de afspeelknop is rond, en panelen en pop-ups hebben ronde hoeken. Bruggen zijn afgeronde vierkantjes en plekken onderweg rondjes, op de tijdlijn, op de kaart en in de informatie. Zo zie je het verschil ook zonder kleur (WCAG 1.4.1). Alle vormen staan samen in het blok ‘Vormen’ onderaan `css/app.css`.
 
 ## 7. Datamodel (database `oudegracht`)
 
@@ -205,7 +211,9 @@ Is de database niet bereikbaar of nog niet geïmporteerd? Dan geeft de API `503`
 - **Invoer**: de server controleert en schoont alle content op (zie §7). De front-end zet tekst altijd ge-escaped of via `textContent` in de pagina, nooit als HTML.
 - **Mappen**: `app/`, `data/`, `database/` en `tests/` hebben een `.htaccess` met `Require all denied`, en verborgen bestanden (zoals `.part-…`) zijn niet op te vragen. Op een echte server staat de document root op `src/public`, dan liggen die mappen sowieso buiten de website.
 - **Eerdere versies**: alleen op nummer (id) terug te zetten; elke andere invoer wordt geweigerd.
-- Bedoeld voor een **intern museumnetwerk**. Moet het CMS via internet bereikbaar zijn? Gebruik dan HTTPS; het cookie krijgt daar vanzelf `Secure`.
+- **Security headers** op elke pagina, elk bestand en elk API-antwoord (`app/security.php`, `public/.htaccess` en `router.php`): een strenge Content-Security-Policy (alleen eigen scripts en stijlen, geen inline code, niet in een frame), `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`, `Cross-Origin-Opener-Policy`, en over https `Strict-Transport-Security`. De PHP-versie wordt niet getoond.
+- **Privacy**: bezoekers laten geen gegevens achter en krijgen geen cookies. Medewerkers krijgen één functioneel sessiecookie. Zie `public/privacy.html` en de pop-up ‘Over’.
+- Bedoeld voor een **intern museumnetwerk**. Moet het CMS via internet bereikbaar zijn? Gebruik dan HTTPS; het cookie krijgt daar vanzelf `Secure` en de browser krijgt HSTS.
 
 ## 10. Toegankelijkheid (WCAG 2.1 AA)
 
@@ -221,7 +229,8 @@ Is de database niet bereikbaar of nog niet geïmporteerd? Dan geeft de API `503`
 | ‘Ben je er nog?’ waarschuwt en telt minimaal 20 seconden af, met de knop ‘Ja, ik kijk nog’ | 2.2.1 |
 | Minder beweging bij `prefers-reduced-motion` | 2.3.3 (AAA, extra) |
 | Taal van de pagina wisselt mee (`lang="nl"`/`"en"`) | 3.1.1, 3.1.2 |
-| Geen informatie alleen via kleur (actieve plek is goud **én** groter) | 1.4.1 |
+| Geen informatie alleen via kleur: de actieve plek is goud **én** groter, bruggen zijn afgeronde vierkantjes en plekken onderweg rondjes | 1.4.1 |
+| Inzoomen tot 200% maakt de tekst groter; tot 320 px breed niet horizontaal scrollen | 1.4.4, 1.4.10 |
 
 Automatisch gecontroleerd met axe-core op alle schermen. Zie het [testrapport](testrapport.md).
 
@@ -229,17 +238,20 @@ Automatisch gecontroleerd met axe-core op alle schermen. Zie het [testrapport](t
 
 ## 11. Prestaties
 
-- Eigen code: ~45 KB JavaScript en ~30 KB CSS, plus Leaflet (~150 KB). Geen framework.
+- Eigen code: ~45 KB JavaScript en ~30 KB CSS, plus Leaflet (~150 KB). Geen framework, geen build-stap.
+- Tekstbestanden worden ingepakt verstuurd (gzip, via `router.php` of `mod_deflate`), de lettertypen staan in één bestand, en lettertypen, beelden en bibliotheken blijven 30 dagen in de browser.
+- Lighthouse: Performance 100 op een computer (alles staat er na 0,5 s) en 98 op een telefoon met een trage 4G-verbinding (2,1 s). Toegankelijkheid, best practices en SEO: 100. Zie het testrapport.
 - De film wordt gestreamd met *range requests* (Apache, of `router.php` bij de ingebouwde server). Vooruit en terug springen is daardoor direct.
 - Eén `requestAnimationFrame`-lus voor alles. De DOM wordt alleen bijgewerkt bij een echte wijziging. Kaart volgen: hooguit 4× per seconde.
-- Getest op 1920 × 1080: soepel, zonder fouten in de console.
+- Getest op 16 schermformaten, van 320 px tot 4K: geen fouten in de console, geen horizontaal scrollen.
 
 ## 12. Beheer en onderhoud
 
 - **Content wijzigen**: via `/cms/`. De app pakt de wijziging op bij de volgende ronde.
 - **Film vervangen**: uploaden in het CMS (MP4, H.264, liefst 1920 × 1080 of 1440 × 1080). Daarna bij elke plek opnieuw het moment kiezen.
 - **Reservekopie**: in phpMyAdmin de database `oudegracht` → *Exporteren*, plus een kopie van de map `src/public/media/uploads/` (de beelden en de film). Terugzetten: de export importeren en de map terugzetten.
-- **Opnieuw beginnen**: `src/database/oudegracht.sql` opnieuw importeren (of `php database/install.php --force`). Let op: dan gaan alle wijzigingen verloren.
+- **Opnieuw beginnen**: `src/database/oudegracht.sql` opnieuw importeren in de geselecteerde database (of `php database/install.php --force`). Let op: dan gaan alle wijzigingen verloren.
+- **Webhost**: het SQL-bestand maakt zelf geen database aan (`CREATE DATABASE` is bij webhosts niet toegestaan). Je maakt de database in het controlepaneel en importeert het bestand in die database. De gegevens komen in `config.local.php`; `localhost` als host gebruikt de socket van de server.
 - **Updaten**: er zijn geen pakketten om bij te werken. Na een nieuwe PHP-versie: `php tests/api-test.php` (en eventueel de browsertests in `tests/e2e/`).
 - **Webserver**: PHP 8.1 of hoger met `pdo_mysql`, en MySQL 5.7+ of MariaDB 10.3+. De webserver moet kunnen schrijven in `src/data/` (sessies) en `src/public/media/uploads/`.
 

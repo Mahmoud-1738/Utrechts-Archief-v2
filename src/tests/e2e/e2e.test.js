@@ -64,8 +64,11 @@ const waitForPort = async (port) => {
 async function newPage(viewport) {
   const page = await browser.newPage({ viewport });
   page.errors = [];
+  page.dialogs = []; // een alert() mag nooit verschijnen (dat zou betekenen dat ingevoerde code wordt uitgevoerd)
   page.on('pageerror', (e) => page.errors.push(e.message));
-  page.on('dialog', (d) => d.accept());
+  // Overtredingen van de Content-Security-Policy tellen ook als fout
+  page.on('console', (m) => { if (m.type() === 'error' && /Content Security Policy|Refused to/.test(m.text())) page.errors.push(m.text()); });
+  page.on('dialog', (d) => { page.dialogs.push(`${d.type()}: ${d.message()}`); d.accept(); });
   // Kaarttegels niet van internet halen: tests moeten ook offline werken.
   await page.route(/tile\.openstreetmap\.org|arcgisonline|basemaps/, (route) => route.abort());
   return page;
@@ -75,7 +78,8 @@ async function newPage(viewport) {
 const savedOk = (page) => page.waitForFunction(() => document.querySelector('#saveButton').textContent === 'Alles opgeslagen');
 
 async function axe(page, screen) {
-  await page.addScriptTag({ content: AXE });
+  // axe via de testverbinding laden: een gewone <script> zou (terecht) door de Content-Security-Policy worden geblokkeerd
+  if (!(await page.evaluate(() => Boolean(window.axe)))) await page.evaluate(AXE);
   const r = await page.evaluate(() => window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] }));
   const list = r.violations.map((v) => `${screen}: ${v.id} – ${v.help} (${v.nodes.map((n) => n.target.join(' ')).join(', ')})`);
   assert.deepEqual(list, [], list.join('\n'));
@@ -234,6 +238,156 @@ test('beheeromgeving: inloggen, bewerken, uploaden, opslaan en terugzetten', asy
 
   await page.click('#logoutButton');
   await page.waitForSelector('#login:not([hidden])');
+  assert.deepEqual(page.errors, []);
+  await page.close();
+});
+
+test('formulieren: lege, verkeerde, rare en gevaarlijke invoer', async () => {
+  const XSS = '<script>alert("hoi, kan jij dit lezen!");</script>';
+  const RARE = `Café "De Postillon" — 'enkel' & <b>vet</b> 🚤 ß ç 中文 العربية`;
+  const txt = path.join(tmp, 'tekst.txt');
+  fs.writeFileSync(txt, 'dit is geen beeld');
+  const page = await newPage({ width: 1440, height: 900 });
+  const message = () => page.textContent('#messages');
+  await page.goto(base + '/cms/');
+  await page.waitForSelector('#login:not([hidden])');
+
+  // Inloggen: leeg, SQL-injectie en script worden geweigerd
+  await page.click('#loginButton');
+  assert.match(await page.textContent('#loginError'), /Vul je gebruikersnaam en wachtwoord in/);
+  for (const value of ["' OR '1'='1", XSS]) {
+    await page.fill('#username', value);
+    await page.fill('#password', value);
+    await page.click('#loginButton');
+    await page.waitForFunction(() => /klopt niet/.test(document.querySelector('#loginError').textContent));
+  }
+  assert.equal(await page.isVisible('#cms'), false, 'niet binnengekomen');
+  await page.fill('#username', 'beheer');
+  await page.fill('#password', 'oudegracht');
+  await page.click('#loginButton');
+  await page.waitForSelector('#cms:not([hidden])');
+
+  // Algemeen: script en rare tekens worden gewoon tekst
+  await page.fill('[data-field="intro.title.nl"]', XSS);
+  await page.fill('[data-field="about.makers.nl"]', RARE);
+  await page.click('#saveButton');
+  await savedOk(page);
+
+  // Plek Kalisbrug
+  await page.click('#navList [data-select="kalisbrug"]');
+  await page.waitForSelector('#cmsMap');
+  // Verkeerde invoer: geen tijd, lege coördinaat, leeg verplicht veld
+  await page.fill('#timeField', 'abc');
+  assert.equal(await page.getAttribute('#timeField', 'aria-invalid'), 'true');
+  await page.fill('[data-field="lat"]', '');
+  assert.equal(await page.getAttribute('[data-field="lat"]', 'aria-invalid'), 'true');
+  await page.click('#saveButton');
+  assert.match(await message(), /ongeldige waarde/);
+  assert.equal((await readData()).stops.find((s) => s.id === 'kalisbrug').lat, 52.091202, 'lege coördinaat werd geen 0');
+  await page.fill('#timeField', '1:40');
+  await page.fill('[data-field="lat"]', '52.091202');
+  // Een nummer dat al bestaat en een lege titel
+  await page.fill('[data-field="code"]', '2');
+  await page.click('#saveButton');
+  await page.waitForFunction(() => /al gebruikt/.test(document.querySelector('#messages').textContent));
+  await page.fill('[data-field="code"]', '3');
+  await page.fill('[data-field="title.nl"]', '');
+  await page.click('#saveButton');
+  assert.match(await message(), /ongeldige waarde/);
+  // Script, aanhalingstekens en rare tekens in alle soorten velden
+  await page.fill('[data-field="title.nl"]', `Kalisbrug ${XSS}`);
+  await page.fill('[data-field="text.nl"]', `${RARE}\n\n${XSS}`);
+  await page.fill('[data-field="question.nl"]', `Zie jij "de vis"? ${XSS}`);
+  const firstImage = page.locator('#images .image-item').first();
+  await firstImage.locator('[data-field="alt.nl"]').fill(`Beeld ${XSS}`);
+  await firstImage.locator('[data-field="caption.nl"]').fill(RARE);
+  await firstImage.locator('[data-field="credit"]').fill('<img src=x onerror=alert(1)>');
+  await firstImage.locator('[data-field="archiveUrl"]').fill('javascript:alert(1)');
+  await page.click('#saveButton');
+  await page.waitForFunction(() => /beeldbank moet beginnen met https/.test(document.querySelector('#messages').textContent));
+  await firstImage.locator('[data-field="archiveUrl"]').fill('https://hetutrechtsarchief.nl/beeld/TEST');
+  // Verkeerde bestanden
+  await page.setInputFiles('#imageFiles', txt);
+  await page.waitForFunction(() => /kan niet worden toegevoegd/.test(document.querySelector('#messages').textContent));
+  await page.click('#saveButton');
+  await savedOk(page);
+
+  // Na opnieuw laden staat alles er letterlijk
+  await page.reload();
+  await page.waitForSelector('#cms:not([hidden])');
+  await page.click('#navList [data-select="kalisbrug"]');
+  assert.equal(await page.inputValue('[data-field="title.nl"]'), `Kalisbrug ${XSS}`);
+  assert.equal(await page.inputValue('[data-field="caption.nl"]'), RARE);
+  await page.click('#navList [data-select="general"]');
+  await page.setInputFiles('#videoFile', IMAGE);
+  await page.waitForFunction(() => /niet als film/.test(document.querySelector('#messages').textContent));
+  await axe(page, 'cms met meldingen');
+
+  // In de bezoekers-app: alles als tekst, niets uitgevoerd
+  const app = await newPage({ width: 1920, height: 1080 });
+  await app.goto(base + '/');
+  await app.waitForTimeout(800);
+  await app.click('#attractCta');
+  await app.click('#startGo');
+  assert.equal(await app.textContent('#infoTitle'), XSS, 'introductietitel');
+  await app.click('.tstop[data-index="6"]');
+  await app.waitForFunction(() => !window.oudegracht.state.sail, null, { timeout: 8000 });
+  assert.equal(await app.textContent('#infoTitle'), `Kalisbrug ${XSS}`);
+  assert.match(await app.textContent('#infoText'), /中文 العربية[\s\S]*<script>alert/);
+  assert.equal(await app.locator('#info script, #info b, #kijkvraag script').count(), 0, 'geen HTML in de pagina gezet');
+  await app.click('#infoThumbs .thumb');
+  assert.equal(await app.textContent('#photoCaption'), RARE);
+  assert.equal(await app.locator('#photoCredit img').count(), 0);
+  await app.keyboard.press('Escape');
+  await app.click('#btnAbout');
+  assert.match(await app.textContent('#aboutMakers'), /🚤 ß ç/);
+  await app.keyboard.press('Escape');
+
+  assert.deepEqual([...page.dialogs, ...app.dialogs].filter((d) => d.startsWith('alert')), [], 'er verscheen een alert');
+  assert.deepEqual([...page.errors, ...app.errors], []);
+  await page.close();
+  await app.close();
+});
+
+test('beheeromgeving: waarschuwing als een moment na het einde van de film ligt', async () => {
+  const page = await newPage({ width: 1440, height: 900 });
+  await page.goto(base + '/cms/');
+  await page.waitForSelector('#login:not([hidden])');
+  await page.fill('#username', 'beheer');
+  await page.fill('#password', 'oudegracht');
+  await page.click('#loginButton');
+  await page.waitForSelector('#cms:not([hidden])');
+
+  await page.click('#navList [data-select="maartensbrug"]');
+  await page.waitForFunction(() => document.querySelector('#momentVideo').readyState >= 1);
+  assert.equal(await page.isVisible('#momentWarning'), false, 'geen waarschuwing bij een moment binnen de film');
+
+  // Een moment na het einde van de film (die duurt 2:30): waarschuwing bij het veld en in de lijst
+  await page.fill('#timeField', '9:00');
+  await page.waitForSelector('#momentWarning:not([hidden])');
+  assert.match(await page.textContent('#momentWarning'), /na het einde van de film \(de film duurt 2:30\)/);
+  await page.waitForFunction(() => /na het einde van de film/.test(document.querySelector('#navList [data-select="maartensbrug"]').textContent));
+
+  // Opslaan mag; in de app blijft de plek op de tijdlijn staan (helemaal aan het eind)
+  await page.click('#saveButton');
+  await savedOk(page);
+  const app = await newPage({ width: 1920, height: 1080 });
+  await app.goto(base + '/');
+  await app.waitForFunction(() => document.querySelector('#video').readyState >= 1);
+  await app.waitForTimeout(300);
+  const left = await app.evaluate(() => [...document.querySelectorAll('.tstop')].find((b) => b.textContent === '2').style.left);
+  assert.equal(left, '100%', 'markering niet voorbij het eind van de tijdlijn');
+  await app.close();
+
+  // Met 'Gebruik dit moment' kies je een moment binnen de film; de waarschuwing verdwijnt
+  await page.evaluate(() => { document.querySelector('#momentVideo').currentTime = 64; });
+  await page.waitForFunction(() => Math.abs(document.querySelector('#momentVideo').currentTime - 64) < 0.5);
+  await page.click('[data-action="use-moment"]');
+  assert.equal(await page.isVisible('#momentWarning'), false, 'waarschuwing weg');
+  assert.doesNotMatch(await page.textContent('#navList [data-select="maartensbrug"]'), /na het einde/);
+  await page.click('#saveButton');
+  await savedOk(page);
+  await axe(page, 'cms moment in de film');
   assert.deepEqual(page.errors, []);
   await page.close();
 });

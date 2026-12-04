@@ -1,0 +1,11 @@
+# Instellingen (met het databasewachtwoord) en hulpscripts nooit via de browser.
+# Ze bevatten PHP en tonen dus niets, maar zo blijft het ook veilig als PHP ooit niet werkt.
+<FilesMatch "^(config(\.local)?(\.example)?\.php|router\.php)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>

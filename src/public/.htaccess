@@ -1,7 +1,46 @@
-# Ontmoet de Oudegracht (Apache, bijvoorbeeld XAMPP)
+# Ontmoet de Oudegracht (Apache, bijvoorbeeld XAMPP of DirectAdmin)
+
+# Op een echte website altijd via https, zodat ook het wachtwoord van de beheeromgeving versleuteld gaat.
+# Niet op localhost of een IP-adres (XAMPP, testen in je eigen netwerk): daar is geen certificaat.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteCond %{HTTPS} !=on
+    RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+    RewriteCond %{HTTP_HOST} \.[a-z]{2,}$ [NC]
+    RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+</IfModule>
+
 # Verborgen bestanden, zoals halve uploads, niet via de browser laten zien.
-<IfModule mod_authz_core.c>
-    <FilesMatch "^\.">
+<FilesMatch "^\.">
+    <IfModule mod_authz_core.c>
         Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+# Beveiligingsheaders (dezelfde als in app/security.php). Nodig: mod_headers (staat aan in XAMPP).
+<IfModule mod_headers.c>
+    Header set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob: https:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+    Header set X-Content-Type-Options "nosniff"
+    Header set X-Frame-Options "DENY"
+    Header set Referrer-Policy "strict-origin-when-cross-origin"
+    Header set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+    Header set Cross-Origin-Opener-Policy "same-origin"
+    Header set Strict-Transport-Security "max-age=31536000" env=HTTPS
+    Header unset X-Powered-By
+</IfModule>
+
+# Tekst ingepakt versturen (gzip) en lettertypen en beelden 30 dagen bewaren in de browser
+<IfModule mod_filter.c>
+    <IfModule mod_deflate.c>
+        AddOutputFilterByType DEFLATE text/html text/css text/javascript application/javascript application/json image/svg+xml text/plain
+    </IfModule>
+</IfModule>
+<IfModule mod_headers.c>
+    <FilesMatch "\.(woff2?|png|jpe?g|webp|svg|ico)$">
+        Header set Cache-Control "public, max-age=2592000"
     </FilesMatch>
 </IfModule>

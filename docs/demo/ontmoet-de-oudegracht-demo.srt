@@ -1,0 +1,108 @@
+1
+00:00:08,720 --> 00:00:14,596
+Het digibord wacht op een bezoeker: ‘Tik op het scherm en vaar zelf mee.’
+
+2
+00:00:14,596 --> 00:00:19,206
+Na een tik volgt een korte uitleg. Hier kies je ook Nederlands of Engels.
+
+3
+00:00:19,206 --> 00:00:27,417
+De film speelt. De boot op de kaart vaart mee en de tijdlijn laat zien waar je bent.
+
+4
+00:00:27,417 --> 00:00:34,217
+Bij elke plek verschijnt vanzelf de informatie: tekst, beelden en een kijkvraag over de film.
+
+5
+00:00:34,217 --> 00:00:37,724
+Tik op een nummer in de tijdlijn of op de kaart: de film vaart naar die plek.
+
+6
+00:00:37,724 --> 00:00:41,124
+Daar pauzeert de film, zodat je rustig kunt lezen en kijken.
+
+7
+00:00:41,124 --> 00:00:49,162
+Tik op een beeld om het groot te zien, met de bron en een link naar de beeldbank.
+
+8
+00:00:49,162 --> 00:00:55,751
+Met ‘Volgende plek’ en ‘Vorige plek’ vaar je verder. De ronde knop start of pauzeert de film.
+
+9
+00:00:55,751 --> 00:01:02,120
+Met ‘English’ staat alles in het Engels: knoppen, teksten en kijkvragen.
+
+10
+00:01:02,120 --> 00:01:07,240
+Aan het eind: ‘Je bent er!’ Vaar opnieuw, of kies zelf een plek.
+
+11
+00:01:07,240 --> 00:01:12,160
+Raakt niemand het scherm aan, dan vraagt de app ‘Ben je er nog?’ en telt af…
+
+12
+00:01:12,160 --> 00:01:16,280
+…en begint daarna opnieuw, klaar voor de volgende bezoeker.
+
+13
+00:01:16,280 --> 00:01:21,800
+De app werkt ook op een laptop, tablet en telefoon.
+
+14
+00:01:25,000 --> 00:01:31,382
+Medewerkers van het archief loggen in op het CMS, de beheeromgeving.
+
+15
+00:01:31,382 --> 00:01:35,413
+Links staan Algemeen en alle plekken, in de volgorde van de film. Rechts staat het formulier.
+
+16
+00:01:35,413 --> 00:01:39,648
+Bij Algemeen upload je bijvoorbeeld een nieuwe film, tot 1 GB.
+
+17
+00:01:39,648 --> 00:01:43,386
+Een plek aanpassen, bijvoorbeeld de Vismarkt. Alles staat er in het Nederlands en het Engels.
+
+18
+00:01:43,386 --> 00:01:52,830
+Verplichte velden worden gecontroleerd: zonder Nederlandse titel kun je niet opslaan.
+
+19
+00:01:52,830 --> 00:01:58,454
+De kijkvraag voor kinderen aanpassen.
+
+20
+00:01:58,454 --> 00:02:01,935
+Het moment in de film bepaalt wanneer de informatie verschijnt en waar de boot op de kaart is.
+
+21
+00:02:01,935 --> 00:02:08,339
+Ligt een moment na het einde van de film? Dan waarschuwt het CMS meteen.
+
+22
+00:02:08,339 --> 00:02:16,553
+Speel de film af en druk op ‘Gebruik dit moment’ zodra de boot bij de plek is.
+
+23
+00:02:16,553 --> 00:02:28,379
+Beelden toevoegen. Elk beeld krijgt een beschrijving (alt-tekst) voor bezoekers die slecht zien.
+
+24
+00:02:28,379 --> 00:02:32,000
+Opslaan. De wijzigingen staan meteen in de database.
+
+25
+00:02:32,000 --> 00:02:41,600
+In de app: de nieuwe kijkvraag en het nieuwe beeld bij de Vismarkt.
+
+26
+00:02:41,600 --> 00:02:52,454
+Fout gemaakt? Elke keer opslaan bewaart de vorige versie. Met twee klikken zet je die terug.
+
+27
+00:02:52,454 --> 00:02:55,120
+Klaar: uitloggen.
+

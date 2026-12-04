@@ -7,6 +7,8 @@
  *     php database/install.php --force    zet een bestaande database terug naar het begin (alle wijzigingen gaan verloren!)
  *
  * Gebruikt de database-instellingen uit config.php / config.local.php (XAMPP: root zonder wachtwoord).
+ * Bestaat de database nog niet, dan maakt dit script hem aan (lukt alleen met voldoende rechten, zoals in XAMPP).
+ * Op een webhost maak je de database in het controlepaneel en importeer je oudegracht.sql in phpMyAdmin.
  */
 
 declare(strict_types=1);
